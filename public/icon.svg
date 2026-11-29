@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="English for Theology">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Open theological book silhouette inside central safe zone -->
+  <path d="M126 176c44 0 92 14 130 42 38-28 86-42 130-42v176c-44 0-92 12-130 38-38-26-86-38-130-38V176z" fill="none" stroke="#F8FAFC" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 218v172" stroke="#F8FAFC" stroke-width="18" stroke-linecap="round"/>
+  <!-- Warm gold accent cross above book -->
+  <path d="M256 108v64M228 134h56" stroke="#FBBF24" stroke-width="20" stroke-linecap="round"/>
+  <!-- Subtle page lines -->
+  <path d="M164 232c24 2 44 8 60 18M164 276c24 2 44 8 60 18M348 232c-24 2-44 8-60 18M348 276c-24 2-44 8-60 18" stroke="#93C5FD" stroke-width="14" stroke-linecap="round"/>
+</svg>

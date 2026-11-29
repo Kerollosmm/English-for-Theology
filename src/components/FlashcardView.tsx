@@ -14,12 +14,21 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { TermEntry } from '../data/terminology';
-import { formatCardIndex, shuffleArray } from '../utils/studyLogic';
+import {
+  classifyHorizontalSwipe,
+  formatCardIndex,
+  shuffleArray,
+} from '../utils/studyLogic';
 import {
   speechEngine,
   type SpeechSpeed,
   type VoiceAccent,
 } from '../utils/speechEngine';
+import {
+  getLocalizedSheetLabel,
+  type UiDictionary,
+  type UiLanguage,
+} from '../utils/i18n';
 
 interface FlashcardViewProps {
   terms: TermEntry[];
@@ -30,6 +39,8 @@ interface FlashcardViewProps {
   repeatTwice: boolean;
   initialTermId?: string | null;
   onClearInitialTerm?: () => void;
+  lang: UiLanguage;
+  dict: UiDictionary;
 }
 
 type AutoPlayPhase = 'idle' | 'speaking' | 'recall' | 'revealed' | 'finished';
@@ -43,7 +54,10 @@ export function FlashcardView({
   repeatTwice,
   initialTermId,
   onClearInitialTerm,
+  lang,
+  dict,
 }: FlashcardViewProps) {
+  const t = dict.flashcards;
   const [isShuffled, setIsShuffled] = useState(false);
   const [deckOrder, setDeckOrder] = useState<string[]>(() => terms.map((t) => t.id));
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -58,6 +72,9 @@ export function FlashcardView({
 
   const autoPlayTimerRef = useRef<number | null>(null);
   const autoPlayRunIdRef = useRef(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeTriggeredRef = useRef(false);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
 
   // Keep deck order synchronized whenever sheet filter changes
   useEffect(() => {
@@ -166,6 +183,58 @@ export function FlashcardView({
   const toggleReveal = useCallback(() => {
     setIsRevealed((prev) => !prev);
   }, []);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeTriggeredRef.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (!touchStartRef.current || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    if (Math.abs(dx) > Math.abs(dy) * 1.15 && Math.abs(dx) > 10) {
+      setDragOffsetX(Math.max(-28, Math.min(28, dx * 0.35)));
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (!touchStartRef.current) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    setDragOffsetX(0);
+
+    const direction = classifyHorizontalSwipe(dx, dy, lang === 'ar', 48);
+    if (direction === 'next') {
+      swipeTriggeredRef.current = true;
+      goToNext();
+    } else if (direction === 'prev') {
+      swipeTriggeredRef.current = true;
+      goToPrev();
+    }
+  };
+
+  const handleTouchCancel = () => {
+    touchStartRef.current = null;
+    setDragOffsetX(0);
+  };
+
+  const handleCardSurfaceClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (swipeTriggeredRef.current) {
+      swipeTriggeredRef.current = false;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, select, label')) {
+      return;
+    }
+    toggleReveal();
+  };
 
   const handleToggleShuffle = () => {
     if (isAutoPlaying) stopAutoPlay('idle');
@@ -293,7 +362,7 @@ export function FlashcardView({
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <p className="text-base text-[#4B5563] dark:text-[#9CA3AF]">
-          No terms available for the selected sheet.
+          {t.emptySheet}
         </p>
       </div>
     );
@@ -304,25 +373,25 @@ export function FlashcardView({
 
   const phaseLabel =
     autoPlayPhase === 'speaking'
-      ? 'Speaking English term'
+      ? t.phaseSpeaking
       : autoPlayPhase === 'recall'
-        ? 'Pause for active recall'
+        ? t.phaseRecall
         : autoPlayPhase === 'revealed'
-          ? 'Showing Arabic translation'
+          ? t.phaseRevealed
           : autoPlayPhase === 'finished'
-            ? 'Presentation complete'
+            ? t.phaseFinished
             : '';
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-5 sm:px-6 sm:py-6">
+    <div className="mx-auto max-w-4xl px-4 py-3.5 sm:px-6 sm:py-6">
       {/* Top Presentation & Deck Action Row */}
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-3 flex flex-col gap-2.5 sm:mb-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F3F4F6] sm:text-3xl">
-            Focus Study
+          <h1 className="font-display text-xl font-semibold tracking-tight text-[#111827] dark:text-[#F3F4F6] sm:text-3xl">
+            {t.title}
           </h1>
-          <p className="mt-1 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
-            Listen to each term, recall the Arabic meaning, and reveal to verify.
+          <p className="mt-1 hidden text-sm text-[#4B5563] dark:text-[#9CA3AF] sm:block">
+            {t.subtitle}
           </p>
         </div>
 
@@ -340,12 +409,12 @@ export function FlashcardView({
             {isAutoPlaying ? (
               <>
                 <Pause className="h-4 w-4" aria-hidden="true" />
-                <span>Pause Presentation</span>
+                <span>{t.pausePresentation}</span>
               </>
             ) : (
               <>
                 <Play className="h-4 w-4" aria-hidden="true" />
-                <span>Play All</span>
+                <span>{t.playAll}</span>
               </>
             )}
           </button>
@@ -354,11 +423,11 @@ export function FlashcardView({
             <button
               type="button"
               onClick={() => stopAutoPlay('idle')}
-              aria-label="Stop presentation"
+              aria-label={t.stop}
               className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-3 py-2 text-sm font-medium text-[#374151] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]"
             >
               <Square className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Stop</span>
+              <span>{t.stop}</span>
             </button>
           )}
 
@@ -372,7 +441,7 @@ export function FlashcardView({
               className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-3 py-2 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]"
             >
               <span className="tabular-nums">
-                {autoPlaySpeed === 1.0 ? '1.0× Speed' : '0.7× Slow'}
+                {autoPlaySpeed === 1.0 ? t.speedNormal : t.speedSlow}
               </span>
             </button>
           )}
@@ -388,15 +457,23 @@ export function FlashcardView({
             }`}
           >
             <Shuffle className="h-4 w-4" aria-hidden="true" />
-            <span>Shuffle</span>
+            <span>{t.shuffle}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Flashcard Surface (Single-Level Elevation, Hairline Border) */}
+      {/* Main Flashcard Surface (Touch Swipe + Tap-to-Reveal) */}
       <article
         aria-label="Theology flashcard"
-        className="overflow-hidden rounded-2xl border border-[#E2E6EC] bg-white shadow-xs transition-colors dark:border-[#232D3F] dark:bg-[#131A26]"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
+        onClick={handleCardSurfaceClick}
+        style={{
+          transform: dragOffsetX !== 0 ? `translateX(${dragOffsetX}px)` : undefined,
+        }}
+        className="cursor-pointer overflow-hidden rounded-2xl border border-[#E2E6EC] bg-white shadow-xs transition-[transform,colors] duration-150 dark:border-[#232D3F] dark:bg-[#131A26]"
       >
         {/* Deck Progress Bar */}
         <div
@@ -420,7 +497,7 @@ export function FlashcardView({
             className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E6EC] bg-[#F8FAFC] px-6 py-2.5 text-xs font-medium text-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#93C5FD]"
           >
             <div className="flex items-center gap-2">
-              <span>Presentation Mode</span>
+              <span>{t.presentationMode}</span>
               <span aria-hidden="true">·</span>
               <span>{phaseLabel}</span>
             </div>
@@ -431,28 +508,28 @@ export function FlashcardView({
                 className="inline-flex items-center gap-1 font-semibold underline underline-offset-4 hover:text-[#111827] dark:hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Replay Deck</span>
+                <span>{t.replayDeck}</span>
               </button>
             ) : (
               <span className="tabular-nums text-[#4B5563] dark:text-[#9CA3AF]">
-                Card {safeIndex + 1} of {orderedTerms.length}
+                {t.cardOf(safeIndex + 1, orderedTerms.length)}
               </span>
             )}
           </div>
         )}
 
-        <div className="px-5 py-5 sm:px-9 sm:py-7">
+        <div className="px-4 py-4 sm:px-9 sm:py-7">
           {/* Card Header Metadata (Zero-Pill Unboxed Typography) */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF] sm:text-sm">
-              <span>Sheet {currentTerm.sheet}</span>
+              <span>{getLocalizedSheetLabel(currentTerm.sheet, lang)}</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
-                Entry {String(currentTerm.sheetIndex).padStart(2, '0')}
+                {t.entryLabel(String(currentTerm.sheetIndex).padStart(2, '0'))}
               </span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
-                Card {formatCardIndex(safeIndex, orderedTerms.length)}
+                {t.cardLabel(formatCardIndex(safeIndex, orderedTerms.length))}
               </span>
             </div>
 
@@ -467,13 +544,15 @@ export function FlashcardView({
               }`}
             >
               <Check className="h-4 w-4" aria-hidden="true" />
-              <span>{isMastered ? 'Mastered' : 'Mark as Mastered'}</span>
+              <span>{isMastered ? t.mastered : t.markAsMastered}</span>
             </button>
           </div>
 
-          {/* English Term Focal Anchor */}
+          {/* English Term Focal Anchor (Strictly LTR) */}
           <div className="mt-5 text-center sm:mt-6">
             <h2
+              dir="ltr"
+              lang="en"
               className={`font-display mx-auto max-w-3xl font-semibold leading-tight tracking-tight text-[#111827] dark:text-[#F9FAFB] ${
                 currentTerm.english.length > 52
                   ? 'text-xl sm:text-3xl'
@@ -494,7 +573,7 @@ export function FlashcardView({
                   lang="ar"
                   className="font-arabic text-sm text-[#6B7280] dark:text-[#9CA3AF]"
                 >
-                  النطق التقريبي: {currentTerm.arabicPhonetic}
+                  {t.arabicAidPrefix} {currentTerm.arabicPhonetic}
                 </p>
               </div>
             )}
@@ -505,37 +584,43 @@ export function FlashcardView({
                 type="button"
                 onClick={() => speakCurrentTerm(1.0)}
                 aria-label={`Pronounce ${currentTerm.english} at normal speed`}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${
+                className={`inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] sm:min-h-10 sm:rounded-lg sm:px-4 sm:py-2 ${
                   speakingRate === 1.0
-                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
-                    : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
+                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
+                    : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] hover:border-[#BFDBFE] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
                 }`}
               >
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
-                <span>{speakingRate === 1.0 ? 'Speaking (1.0×)' : 'Listen (1.0×)'}</span>
+                <Volume2
+                  className={`h-4 w-4 ${speakingRate === 1.0 ? 'animate-speaker-pulse' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{speakingRate === 1.0 ? t.speakingNormal : t.listenNormal}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => speakCurrentTerm(0.7)}
                 aria-label={`Pronounce ${currentTerm.english} slowly`}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${
+                className={`inline-flex min-h-[48px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] sm:min-h-10 sm:rounded-lg sm:px-4 sm:py-2 ${
                   speakingRate === 0.7
-                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
-                    : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] hover:bg-[#EFF6FF] hover:border-[#BFDBFE] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
+                    ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
+                    : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] hover:border-[#BFDBFE] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
                 }`}
               >
-                <Turtle className="h-4 w-4" aria-hidden="true" />
-                <span>{speakingRate === 0.7 ? 'Speaking (0.7×)' : 'Slow (0.7×)'}</span>
+                <Turtle
+                  className={`h-4 w-4 ${speakingRate === 0.7 ? 'animate-speaker-pulse' : ''}`}
+                  aria-hidden="true"
+                />
+                <span>{speakingRate === 0.7 ? t.speakingSlow : t.listenSlow}</span>
               </button>
             </div>
           </div>
 
           {/* Hairline Divider */}
-          <hr className="my-6 border-[#E2E6EC] dark:border-[#232D3F]" />
+          <hr className="my-4 border-[#E2E6EC] dark:border-[#232D3F] sm:my-6" />
 
           {/* Active Recall Arabic Translation Section */}
-          <div className="min-h-[104px] flex flex-col items-center justify-center text-center">
+          <div className="flex min-h-[88px] flex-col items-center justify-center text-center sm:min-h-[104px]">
             {isRevealed ? (
               <div className="w-full space-y-5">
                 <p
@@ -554,24 +639,24 @@ export function FlashcardView({
                 <button
                   type="button"
                   onClick={toggleReveal}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-[#4B5563] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:text-[#9CA3AF] dark:hover:bg-[#1C2536] dark:hover:text-[#F3F4F6]"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-medium text-[#4B5563] transition-colors hover:bg-[#F1F5F9] hover:text-[#111827] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:text-[#9CA3AF] dark:hover:bg-[#1C2536] dark:hover:text-[#F3F4F6] sm:min-h-10 sm:rounded-lg sm:px-4 sm:py-2"
                 >
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
-                  <span>Hide Translation</span>
+                  <span>{t.hideTranslation}</span>
                 </button>
               </div>
             ) : (
               <div className="space-y-3">
                 <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-                  Arabic translation hidden for active recall
+                  {t.hiddenPrompt}
                 </p>
                 <button
                   type="button"
                   onClick={toggleReveal}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#1E3A8A]/25 bg-[#EFF6FF] px-6 py-2.5 text-sm font-semibold text-[#1E3A8A] transition-colors hover:bg-[#DBEAFE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#60A5FA]/30 dark:bg-[#1E3A8A]/25 dark:text-[#93C5FD] dark:hover:bg-[#1E3A8A]/40"
+                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#1E3A8A]/25 bg-[#EFF6FF] px-6 py-2.5 text-sm font-semibold text-[#1E3A8A] transition-colors hover:bg-[#DBEAFE] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#60A5FA]/30 dark:bg-[#1E3A8A]/25 dark:text-[#93C5FD] dark:hover:bg-[#1E3A8A]/40 sm:min-h-11 sm:rounded-lg"
                 >
                   <Eye className="h-4 w-4" aria-hidden="true" />
-                  <span>Reveal Translation</span>
+                  <span>{t.revealTranslation}</span>
                 </button>
               </div>
             )}
@@ -580,17 +665,21 @@ export function FlashcardView({
       </article>
 
       {/* Card Navigation Row */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-5 flex items-center justify-between gap-2 sm:gap-4">
         <button
           type="button"
           onClick={goToPrev}
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-4 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536]"
+          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E2E6EC] bg-white px-4 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536] sm:min-h-10 sm:gap-2 sm:rounded-lg"
         >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Previous</span>
+          {lang === 'ar' ? (
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          )}
+          <span>{t.previous}</span>
         </button>
 
-        <div className="flex items-center gap-3 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+        <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
           <span className="tabular-nums text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
             {formatCardIndex(safeIndex, orderedTerms.length)}
           </span>
@@ -598,25 +687,34 @@ export function FlashcardView({
           <button
             type="button"
             onClick={() => setShowArabicPronunciation((prev) => !prev)}
-            className="underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#111827] dark:decoration-[#334155] dark:hover:text-[#F3F4F6]"
+            className="min-h-[36px] underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#111827] dark:decoration-[#334155] dark:hover:text-[#F3F4F6]"
           >
-            {showArabicPronunciation ? 'Hide Arabic aid' : 'Show Arabic aid'}
+            {showArabicPronunciation ? t.hideArabicAid : t.showArabicAid}
           </button>
         </div>
 
         <button
           type="button"
           onClick={goToNext}
-          className="inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-4 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536]"
+          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#E2E6EC] bg-white px-4 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536] sm:min-h-10 sm:gap-2 sm:rounded-lg"
         >
-          <span>Next</span>
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          <span>{t.next}</span>
+          {lang === 'ar' ? (
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          )}
         </button>
       </div>
 
-      {/* Quiet Keyboard Shortcuts Legend */}
+      {/* Quiet Mobile Touch Gesture Hint */}
+      <p className="mt-3 text-center text-xs text-[#6B7280] dark:text-[#9CA3AF] sm:hidden">
+        {t.mobileSwipeHint}
+      </p>
+
+      {/* Quiet Desktop Keyboard Shortcuts Legend */}
       <p className="mt-4 hidden text-center text-xs text-[#6B7280] dark:text-[#9CA3AF] sm:block">
-        Shortcuts: Space to pronounce · Enter to reveal or hide · Left and Right arrows to navigate
+        {t.shortcuts}
       </p>
     </div>
   );

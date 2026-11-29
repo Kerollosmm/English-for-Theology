@@ -8,7 +8,10 @@ import {
   computeMasteryStats,
   buildQuizQuestions,
   formatCardIndex,
+  getQuizResultTier,
+  classifyHorizontalSwipe,
 } from './studyLogic';
+import { getDictionary } from './i18n';
 import {
   pickBestMaleVoiceFromList,
   isConfirmedMaleVoice,
@@ -149,3 +152,56 @@ test('formatCardIndex clamps and formats cleanly', () => {
   assert.equal(formatCardIndex(281, 282), '282 / 282');
   assert.equal(formatCardIndex(0, 0), '0 / 0');
 });
+
+test('getQuizResultTier accurately classifies perfect (100%), passed (>50%), and retry (<=50%)', () => {
+  assert.equal(getQuizResultTier(10, 10), 'perfect');
+  assert.equal(getQuizResultTier(1, 1), 'perfect');
+  assert.equal(getQuizResultTier(9, 10), 'passed');
+  assert.equal(getQuizResultTier(6, 10), 'passed');
+  assert.equal(getQuizResultTier(2, 3), 'passed');
+  assert.equal(getQuizResultTier(5, 10), 'retry');
+  assert.equal(getQuizResultTier(1, 2), 'retry');
+  assert.equal(getQuizResultTier(4, 10), 'retry');
+  assert.equal(getQuizResultTier(0, 10), 'retry');
+  assert.equal(getQuizResultTier(0, 0), 'retry');
+});
+
+test('EN and AR dictionaries include exact tiered quiz celebration strings', () => {
+  const en = getDictionary('en');
+  const ar = getDictionary('ar');
+  assert.equal(en.quiz.perfectBadge, '100% Perfect Score! 🏆');
+  assert.equal(en.quiz.perfectMessage, 'Legendary! Perfect 100% Score!');
+  assert.equal(en.quiz.passedMessage, 'Great Job! You Passed!');
+  assert.equal(en.quiz.retryMessage, 'Keep Going! Review & Try Again');
+  assert.equal(ar.quiz.perfectMessage, 'أسطورة! قفّلت الاختبار بالكامل!');
+  assert.equal(ar.quiz.passedMessage, 'عاش جداً! نتيجة ممتازة!');
+  assert.equal(ar.quiz.retryMessage, 'قربت جداً! راجع الكلمات وجرب تاني');
+});
+
+test('classifyHorizontalSwipe distinguishes LTR/RTL swipes and ignores vertical scroll or short taps', () => {
+  // LTR: swipe left (negative dx) -> next, swipe right (positive dx) -> prev
+  assert.equal(classifyHorizontalSwipe(-80, 10, false), 'next');
+  assert.equal(classifyHorizontalSwipe(80, -12, false), 'prev');
+
+  // RTL: swipe right (positive dx) -> next, swipe left (negative dx) -> prev
+  assert.equal(classifyHorizontalSwipe(80, 10, true), 'next');
+  assert.equal(classifyHorizontalSwipe(-80, -10, true), 'prev');
+
+  // Below threshold or vertical scroll -> null
+  assert.equal(classifyHorizontalSwipe(30, 5, false), null);
+  assert.equal(classifyHorizontalSwipe(-47, 0, false), null);
+  assert.equal(classifyHorizontalSwipe(-70, 95, false), null);
+  assert.equal(classifyHorizontalSwipe(60, 60, false), null);
+});
+
+test('EN and AR dictionaries include mobile swipe hint and PWA install/offline labels', () => {
+  const en = getDictionary('en');
+  const ar = getDictionary('ar');
+  assert.ok(en.flashcards.mobileSwipeHint.trim().length > 0);
+  assert.ok(ar.flashcards.mobileSwipeHint.trim().length > 0);
+  assert.ok(en.pwa.installApp.trim().length > 0);
+  assert.ok(ar.pwa.installApp.trim().length > 0);
+  assert.ok(en.pwa.offlineBadge.trim().length > 0);
+  assert.ok(ar.pwa.offlineBadge.trim().length > 0);
+});
+

@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   RotateCcw,
+  Star,
+  Trophy,
   Turtle,
   Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import type { TermEntry } from '../data/terminology';
 import {
   buildQuizQuestions,
+  getQuizResultTier,
   type QuizDirection,
   type QuizQuestion,
 } from '../utils/studyLogic';
@@ -18,6 +24,9 @@ import {
   type SpeechSpeed,
   type VoiceAccent,
 } from '../utils/speechEngine';
+import { soundEffects } from '../utils/soundEffects';
+import type { UiDictionary, UiLanguage } from '../utils/i18n';
+import { ConfettiCanvas } from './ConfettiCanvas';
 
 interface QuizViewProps {
   pool: TermEntry[];
@@ -25,6 +34,10 @@ interface QuizViewProps {
   accent: VoiceAccent;
   voiceURI: string | null;
   repeatTwice: boolean;
+  sfxMuted: boolean;
+  onToggleSfxMuted: () => void;
+  lang: UiLanguage;
+  dict: UiDictionary;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -35,7 +48,13 @@ export function QuizView({
   accent,
   voiceURI,
   repeatTwice,
+  sfxMuted,
+  onToggleSfxMuted,
+  lang,
+  dict,
 }: QuizViewProps) {
+  const t = dict.quiz;
+  const NextArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
   const [direction, setDirection] = useState<QuizDirection>('en-to-ar');
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [questions, setQuestions] = useState<QuizQuestion[]>(() =>
@@ -47,6 +66,8 @@ export function QuizView({
   const [streak, setStreak] = useState(0);
   const [missedTerms, setMissedTerms] = useState<TermEntry[]>([]);
   const [isFinished, setIsFinished] = useState(false);
+  const [celebrationKey, setCelebrationKey] = useState(0);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
 
   const startQuiz = useCallback(
     (customPool: readonly TermEntry[] = pool, customCount?: number) => {
@@ -74,14 +95,16 @@ export function QuizView({
 
   const handleSelectOption = (optionId: string) => {
     if (!currentQuestion || selectedId !== null) return;
+    soundEffects.unlock();
     setSelectedId(optionId);
     if (optionId === currentQuestion.correctId) {
+      soundEffects.playQuizCorrectPop();
       setScore((prev) => prev + 1);
       setStreak((prev) => prev + 1);
     } else {
       setStreak(0);
       setMissedTerms((prev) =>
-        prev.some((t) => t.id === currentQuestion.term.id)
+        prev.some((term) => term.id === currentQuestion.term.id)
           ? prev
           : [...prev, currentQuestion.term]
       );
@@ -94,17 +117,30 @@ export function QuizView({
       setCurrentIdx((prev) => prev + 1);
       setSelectedId(null);
     } else {
+      soundEffects.unlock();
+      const tier = getQuizResultTier(score, questions.length);
+      if (tier === 'perfect') {
+        soundEffects.playQuizPerfectFanfare();
+      } else if (tier === 'passed') {
+        soundEffects.playQuizPassChime();
+      } else {
+        soundEffects.playQuizRetryTone();
+      }
+      setCelebrationKey((prev) => prev + 1);
       setIsFinished(true);
     }
   };
 
   const handleSpeakTerm = (term: TermEntry, rate: SpeechSpeed) => {
+    const key = `${term.id}-${rate}`;
     speechEngine.speak({
       text: term.spokenText,
       accent,
       voiceURI,
       rate,
       repeatTwice,
+      onStart: () => setSpeakingKey(key),
+      onEnd: () => setSpeakingKey((prev) => (prev === key ? null : prev)),
     });
   };
 
@@ -122,7 +158,7 @@ export function QuizView({
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center">
         <p className="text-base text-[#4B5563] dark:text-[#9CA3AF]">
-          Select a sheet with available terms to begin a quiz.
+          {t.emptySheet}
         </p>
       </div>
     );
@@ -130,17 +166,21 @@ export function QuizView({
 
   const accuracyPct =
     questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+  const resultTier = getQuizResultTier(score, questions.length);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      {isFinished && (resultTier === 'perfect' || resultTier === 'passed') && (
+        <ConfettiCanvas key={celebrationKey} mode={resultTier} />
+      )}
       {/* Quiz Header & Configuration Controls */}
       <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F3F4F6] sm:text-3xl">
-            Quick Quiz
+            {t.title}
           </h1>
           <p className="mt-1 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
-            Test recall with multiple-choice prompts from your active sheet.
+            {t.subtitle}
           </p>
         </div>
 
@@ -161,7 +201,7 @@ export function QuizView({
                   : 'text-[#4B5563] hover:text-[#111827] dark:text-[#9CA3AF]'
               }`}
             >
-              English → Arabic
+              {t.enToAr}
             </button>
             <button
               type="button"
@@ -173,7 +213,7 @@ export function QuizView({
                   : 'text-[#4B5563] hover:text-[#111827] dark:text-[#9CA3AF]'
               }`}
             >
-              Arabic → English
+              {t.arToEn}
             </button>
           </div>
 
@@ -199,11 +239,25 @@ export function QuizView({
                         : 'text-[#4B5563] hover:text-[#111827] dark:text-[#9CA3AF]'
                     }`}
                   >
-                    {isAll ? `All (${cnt})` : `${cnt}`}
+                    {isAll ? t.allCount(cnt) : `${cnt}`}
                   </button>
                 );
               })}
           </div>
+          {/* Shared SFX Mute Toggle */}
+          <button
+            type="button"
+            aria-pressed={!sfxMuted}
+            onClick={onToggleSfxMuted}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-3 py-1.5 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]"
+          >
+            {sfxMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-[#1E3A8A] dark:text-[#60A5FA]" aria-hidden="true" />
+            )}
+            <span>{sfxMuted ? dict.smartMemorize.sfxOff : dict.smartMemorize.sfxOn}</span>
+          </button>
         </div>
       </div>
 
@@ -211,48 +265,123 @@ export function QuizView({
       {isFinished ? (
         <section
           aria-label="Quiz results"
-          className="rounded-2xl border border-[#E2E6EC] bg-white p-6 shadow-xs dark:border-[#232D3F] dark:bg-[#131A26] sm:p-10"
+          data-result-tier={resultTier}
+          className={`overflow-hidden rounded-2xl border bg-white shadow-xs dark:bg-[#131A26] ${
+            resultTier === 'perfect'
+              ? 'border-[#F59E0B]/55 dark:border-[#F59E0B]/40'
+              : resultTier === 'passed'
+                ? 'border-[#1E3A8A]/35 dark:border-[#60A5FA]/35'
+                : 'border-[#E2E6EC] dark:border-[#232D3F]'
+          }`}
         >
-          <div className="text-center">
-            <p className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
-              Session Complete
-            </p>
-            <h2 className="font-display mt-2 text-3xl font-semibold text-[#111827] dark:text-[#F9FAFB] sm:text-4xl">
-              <span className="tabular-nums">
-                {score} / {questions.length}
-              </span>{' '}
-              Correct
-            </h2>
-            <p className="mt-2 tabular-nums text-base text-[#4B5563] dark:text-[#9CA3AF]">
-              {accuracyPct}% accuracy across {questions.length} theological terms
-            </p>
+          {/* Tiered Celebration Top Accent Strip */}
+          {resultTier === 'perfect' && (
+            <div
+              aria-hidden="true"
+              className="h-1.5 w-full bg-gradient-to-r from-[#D97706] via-[#F59E0B] to-[#1E3A8A] dark:from-[#F59E0B] dark:via-[#FBBF24] dark:to-[#60A5FA]"
+            />
+          )}
+          {resultTier === 'passed' && (
+            <div
+              aria-hidden="true"
+              className="h-1.5 w-full bg-gradient-to-r from-[#1E3A8A] via-[#2563EB] to-[#059669] dark:from-[#3B82F6] dark:via-[#60A5FA] dark:to-[#34D399]"
+            />
+          )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => startQuiz(pool, Math.min(questionCount, pool.length))}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+          <div className="p-6 sm:p-10">
+            <div className="text-center">
+              {/* Tiered Visual Medallion */}
+              <div className="mb-4 flex justify-center">
+                {resultTier === 'perfect' ? (
+                  <div className="animate-quiz-pop relative inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFFBEB] text-[#B45309] ring-4 ring-[#F59E0B]/20 dark:bg-[#78350F]/35 dark:text-[#FCD34D] dark:ring-[#F59E0B]/25">
+                    <Trophy
+                      className="animate-quiz-float h-8 w-8"
+                      aria-hidden="true"
+                    />
+                  </div>
+                ) : resultTier === 'passed' ? (
+                  <div className="animate-quiz-pop relative inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A] ring-4 ring-[#2563EB]/15 dark:bg-[#1E3A8A]/30 dark:text-[#93C5FD] dark:ring-[#60A5FA]/20">
+                    <Trophy className="h-7 w-7" aria-hidden="true" />
+                    <Star
+                      className="absolute -end-1.5 -top-1.5 h-5 w-5 fill-[#F59E0B] text-[#F59E0B] dark:fill-[#FBBF24] dark:text-[#FBBF24]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                ) : (
+                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F1F5F9] text-[#475569] dark:bg-[#1E293B] dark:text-[#94A3B8]">
+                    <BookOpen className="h-7 w-7" aria-hidden="true" />
+                  </div>
+                )}
+              </div>
+
+              {/* 100% Animated Perfect Score Badge */}
+              {resultTier === 'perfect' ? (
+                <div className="mb-3 flex justify-center">
+                  <span className="animate-quiz-pop inline-flex items-center gap-1.5 rounded-full border border-[#F59E0B]/45 bg-[#FFFBEB] px-3.5 py-1 text-xs font-semibold text-[#92400E] shadow-xs dark:border-[#FBBF24]/40 dark:bg-[#78350F]/40 dark:text-[#FDE68A]">
+                    {t.perfectBadge}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+                  {t.sessionComplete}
+                </p>
+              )}
+
+              {/* Tiered Celebratory / Supportive Headline */}
+              <h2
+                className={`font-display mx-auto mt-1 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl ${
+                  resultTier === 'perfect'
+                    ? 'text-[#92400E] dark:text-[#FDE68A]'
+                    : resultTier === 'passed'
+                      ? 'text-[#1E3A8A] dark:text-[#93C5FD]'
+                      : 'text-[#111827] dark:text-[#F9FAFB]'
+                }`}
+                style={{ textWrap: 'balance' }}
               >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Retake Quiz</span>
-              </button>
+                {resultTier === 'perfect'
+                  ? t.perfectMessage
+                  : resultTier === 'passed'
+                    ? t.passedMessage
+                    : t.retryMessage}
+              </h2>
 
-              {missedTerms.length > 0 && (
+              {/* Prominent Score Counter & Accuracy Summary */}
+              <p className="font-display mt-3 text-3xl font-semibold text-[#111827] dark:text-[#F9FAFB] sm:text-4xl">
+                <span className="tabular-nums">
+                  {score} / {questions.length}
+                </span>{' '}
+                {t.correctSuffix}
+              </p>
+              <p className="mt-1.5 tabular-nums text-sm text-[#4B5563] dark:text-[#9CA3AF] sm:text-base">
+                {t.accuracySummary(accuracyPct, questions.length)}
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
-                  onClick={() => startQuiz(missedTerms, missedTerms.length)}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E2E6EC] bg-white px-5 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]"
+                  onClick={() => startQuiz(pool, Math.min(questionCount, pool.length))}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1E3A8A] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
                 >
-                  <span>Practice Missed ({missedTerms.length})</span>
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.retakeQuiz}</span>
                 </button>
-              )}
+
+                {missedTerms.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => startQuiz(missedTerms, missedTerms.length)}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E2E6EC] bg-white px-5 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]"
+                  >
+                    <span>{t.practiceMissed(missedTerms.length)}</span>
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
 
           {missedTerms.length > 0 && (
             <div className="mt-8 border-t border-[#E2E6EC] pt-6 dark:border-[#232D3F]">
               <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">
-                Terms to Review
+                {t.termsToReview}
               </h3>
               <ul className="mt-3 divide-y divide-[#E2E6EC] dark:divide-[#232D3F]">
                 {missedTerms.map((term) => (
@@ -260,7 +389,7 @@ export function QuizView({
                     key={term.id}
                     className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div>
+                    <div dir="ltr">
                       <p className="font-display text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
                         {term.english}
                       </p>
@@ -280,9 +409,16 @@ export function QuizView({
                         type="button"
                         onClick={() => handleSpeakTerm(term, 1.0)}
                         aria-label={`Pronounce ${term.english}`}
-                        className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg border border-[#E2E6EC] px-2.5 py-1.5 text-[#111827] hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536]"
+                        className={`inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border px-3 py-2 transition-colors sm:min-h-9 sm:min-w-0 sm:rounded-lg sm:px-2.5 sm:py-1.5 ${
+                          speakingKey === `${term.id}-1`
+                            ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
+                            : 'border-[#E2E6EC] text-[#111827] hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:text-[#F3F4F6] dark:hover:bg-[#1C2536]'
+                        }`}
                       >
-                        <Volume2 className="h-4 w-4" aria-hidden="true" />
+                        <Volume2
+                          className={`h-4 w-4 ${speakingKey === `${term.id}-1` ? 'animate-speaker-pulse' : ''}`}
+                          aria-hidden="true"
+                        />
                       </button>
                     </div>
                   </li>
@@ -290,6 +426,7 @@ export function QuizView({
               </ul>
             </div>
           )}
+          </div>
         </section>
       ) : (
         /* Active Quiz Question Card */
@@ -316,25 +453,24 @@ export function QuizView({
               {/* Unboxed Metadata Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF] sm:text-sm">
                 <span className="tabular-nums">
-                  Question {currentIdx + 1} of {questions.length} · Sheet{' '}
-                  {currentQuestion.term.sheet}
+                  {t.questionProgress(currentIdx + 1, questions.length, currentQuestion.term.sheet)}
                 </span>
                 <span className="tabular-nums">
-                  Score: {score} · Streak: {streak}
+                  {t.scoreLabel(score, streak)}
                 </span>
               </div>
 
               {/* Prompt */}
               <div className="mt-7 text-center">
                 <p className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">
-                  {direction === 'en-to-ar'
-                    ? 'Choose the exact Arabic translation'
-                    : 'Choose the matching English term'}
+                  {direction === 'en-to-ar' ? t.chooseArabic : t.chooseEnglish}
                 </p>
 
                 {direction === 'en-to-ar' ? (
                   <>
                     <h2
+                      dir="ltr"
+                      lang="en"
                       className={`font-display mx-auto mt-3 max-w-2xl font-semibold text-[#111827] dark:text-[#F9FAFB] ${
                         currentQuestion.term.english.length > 48
                           ? 'text-xl sm:text-2xl'
@@ -344,25 +480,50 @@ export function QuizView({
                     >
                       {currentQuestion.term.english}
                     </h2>
-                    <p className="font-phonetic mt-2 text-sm text-[#1E3A8A] dark:text-[#93C5FD]">
+                    <p
+                      dir="ltr"
+                      className="font-phonetic mt-2 text-sm text-[#1E3A8A] dark:text-[#93C5FD]"
+                    >
                       {currentQuestion.term.ipa}
                     </p>
-                    <div className="mt-4 flex items-center justify-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                       <button
                         type="button"
                         onClick={() => handleSpeakTerm(currentQuestion.term, 1.0)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E2E6EC] bg-[#F8F9FA] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]"
+                        className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs ${
+                          speakingKey === `${currentQuestion.term.id}-1`
+                            ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
+                            : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
+                        }`}
                       >
-                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Listen (1.0×)</span>
+                        <Volume2
+                          className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${
+                            speakingKey === `${currentQuestion.term.id}-1`
+                              ? 'animate-speaker-pulse'
+                              : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>{t.listenNormal}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSpeakTerm(currentQuestion.term, 0.7)}
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E2E6EC] bg-[#F8F9FA] px-3 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#D1D5DB] dark:hover:bg-[#1E293B]"
+                        className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-colors sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs ${
+                          speakingKey === `${currentQuestion.term.id}-0.7`
+                            ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
+                            : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#374151] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#D1D5DB] dark:hover:bg-[#1E293B]'
+                        }`}
                       >
-                        <Turtle className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Slow (0.7×)</span>
+                        <Turtle
+                          className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${
+                            speakingKey === `${currentQuestion.term.id}-0.7`
+                              ? 'animate-speaker-pulse'
+                              : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>{t.listenSlow}</span>
                       </button>
                     </div>
                   </>
@@ -410,7 +571,7 @@ export function QuizView({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(option.id)}
-                      className={`flex min-h-16 w-full items-center gap-3 rounded-xl border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${buttonClasses}`}
+                      className={`flex min-h-16 w-full items-center gap-3 rounded-xl border p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${buttonClasses}`}
                     >
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 text-xs font-semibold">
                         {OPTION_LETTERS[idx]}
@@ -430,7 +591,7 @@ export function QuizView({
                             {option.arabic}
                           </span>
                         ) : (
-                          <span className="block">
+                          <span dir="ltr" lang="en" className="block text-left">
                             <span className="font-display block text-sm font-semibold sm:text-base">
                               {option.english}
                             </span>
@@ -468,24 +629,25 @@ export function QuizView({
                     {selectedId === currentQuestion.correctId ? (
                       <>
                         <CheckCircle2
-                          className="h-5 w-5 text-[#059669] dark:text-[#34D399]"
+                          className="h-5 w-5 shrink-0 text-[#059669] dark:text-[#34D399]"
                           aria-hidden="true"
                         />
                         <span className="text-[#065F46] dark:text-[#A7F3D0]">
-                          Correct — {currentQuestion.term.english}
+                          {t.correctFeedback(currentQuestion.term.english)}
                         </span>
                       </>
                     ) : (
                       <>
                         <XCircle
-                          className="h-5 w-5 text-[#DC2626] dark:text-[#F87171]"
+                          className="h-5 w-5 shrink-0 text-[#DC2626] dark:text-[#F87171]"
                           aria-hidden="true"
                         />
                         <span className="text-[#991B1B] dark:text-[#FECACA]">
-                          Incorrect — Correct answer:{' '}
-                          {direction === 'en-to-ar'
-                            ? currentQuestion.term.arabic
-                            : currentQuestion.term.english}
+                          {t.incorrectFeedback(
+                            direction === 'en-to-ar'
+                              ? currentQuestion.term.arabic
+                              : currentQuestion.term.english
+                          )}
                         </span>
                       </>
                     )}
@@ -498,10 +660,10 @@ export function QuizView({
                   >
                     <span>
                       {currentIdx + 1 < questions.length
-                        ? 'Next Question'
-                        : 'View Results'}
+                        ? t.nextQuestion
+                        : t.viewResults}
                     </span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <NextArrow className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               )}

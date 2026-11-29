@@ -2,16 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#F8F9FA" id="app-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Theology" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <title>ST250 Theology Lexicon — English &amp; Arabic Study Companion</title>
     <meta
       name="description"
-      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1 and 2 with flashcards, audio pronunciation, auto-play presentation, searchable index, and quizzes."
+      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1–4 and 7–12 with flashcards, audio pronunciation, auto-play presentation, searchable index, quizzes, and smart memorization."
     />
     <meta property="og:title" content="ST250 Theology Lexicon — English &amp; Arabic Study Companion" />
     <meta
       property="og:description"
-      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1 and 2 with flashcards, audio pronunciation, auto-play presentation, searchable index, and quizzes."
+      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1–4 and 7–12 with flashcards, audio pronunciation, auto-play presentation, searchable index, quizzes, and smart memorization."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -27,6 +38,11 @@
           var saved = localStorage.getItem('st250-theme');
           if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
+          }
+          var savedLang = localStorage.getItem('st250-ui-lang');
+          if (savedLang === 'ar') {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
           }
         } catch (e) {}
       })();

@@ -116,6 +116,7 @@ class SpeechEngine {
   private activeTimer: number | null = null;
   private voicesCache: SpeechSynthesisVoice[] = [];
   private listeners = new Set<() => void>();
+  private unlocked = false;
 
   constructor() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -163,6 +164,28 @@ class SpeechEngine {
     preferredVoiceURI?: string | null
   ): SpeechSynthesisVoice | null {
     return pickBestMaleVoiceFromList(this.getVoices(), accent, preferredVoiceURI);
+  }
+
+  /**
+   * Unlocks window.speechSynthesis on mobile browsers (iOS Safari / Android Chrome)
+   * on the first user tap/gesture without producing audible output.
+   */
+  public unlock(): void {
+    if (this.unlocked || !this.isSupported()) return;
+    this.unlocked = true;
+    try {
+      this.refreshVoices();
+      window.speechSynthesis.resume();
+      if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+        const primer = new SpeechSynthesisUtterance('');
+        primer.volume = 0;
+        primer.rate = 10;
+        primer.lang = 'en-US';
+        window.speechSynthesis.speak(primer);
+      }
+    } catch {
+      // Ignore unlock failures on restricted/headless environments
+    }
   }
 
   public cancel(): void {
@@ -264,6 +287,9 @@ class SpeechEngine {
           onStart?.();
         }
 
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         window.speechSynthesis.speak(utterance);
 
         // Safety timeout in case a headless browser never fires onend

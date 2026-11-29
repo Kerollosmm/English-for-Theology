@@ -1,0 +1,32 @@
+{
+  "id": "/English-for-Theology/",
+  "name": "English for Theology \u2014 ST250",
+  "short_name": "Theology",
+  "description": "Interactive bilingual English-Arabic study companion for ST250 English for Theology with flashcards, pronunciation, quizzes, and smart memorization.",
+  "start_url": "/English-for-Theology/",
+  "scope": "/English-for-Theology/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1E3A8A",
+  "background_color": "#F8F9FA",
+  "icons": [
+    {
+      "src": "pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

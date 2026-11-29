@@ -6,11 +6,24 @@ import {
   type SheetFilter,
 } from './utils/studyLogic';
 import { speechEngine, type VoiceAccent } from './utils/speechEngine';
+import {
+  readSavedSfxMuted,
+  SFX_MUTED_STORAGE_KEY,
+  soundEffects,
+} from './utils/soundEffects';
+import {
+  getDictionary,
+  UI_LANGUAGE_STORAGE_KEY,
+  type UiLanguage,
+} from './utils/i18n';
 import { Header, type StudyMode } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallPrompt';
 import { StudyToolbar } from './components/StudyToolbar';
 import { FlashcardView } from './components/FlashcardView';
 import { TermListView } from './components/TermListView';
 import { QuizView } from './components/QuizView';
+import { SmartMemorizeView } from './components/SmartMemorizeView';
 
 const STORAGE_KEYS = {
   theme: 'st250-theme',
@@ -18,6 +31,7 @@ const STORAGE_KEYS = {
   accent: 'st250-voice-accent',
   voiceURI: 'st250-male-voice-uri',
   repeat: 'st250-repeat-twice',
+  lang: UI_LANGUAGE_STORAGE_KEY,
 } as const;
 
 function readSavedMastered(): Set<string> {
@@ -46,6 +60,16 @@ function readInitialTheme(): boolean {
     typeof document !== 'undefined' &&
     document.documentElement.classList.contains('dark')
   );
+}
+
+function readInitialLang(): UiLanguage {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEYS.lang);
+    if (saved === 'ar' || saved === 'en') return saved;
+  } catch {
+    // Ignore
+  }
+  return 'en';
 }
 
 function readSavedAccent(): VoiceAccent {
@@ -79,15 +103,19 @@ export default function App() {
   const [activeMode, setActiveMode] = useState<StudyMode>('flashcards');
   const [sheetFilter, setSheetFilter] = useState<SheetFilter>('all');
   const [isDark, setIsDark] = useState<boolean>(readInitialTheme);
+  const [uiLang, setUiLang] = useState<UiLanguage>(readInitialLang);
   const [masteredIds, setMasteredIds] = useState<Set<string>>(readSavedMastered);
   const [accent, setAccent] = useState<VoiceAccent>(readSavedAccent);
   const [selectedVoiceURI, setSelectedVoiceURI] = useState<string | null>(
     readSavedVoiceURI
   );
   const [repeatTwice, setRepeatTwice] = useState<boolean>(readSavedRepeat);
+  const [sfxMuted, setSfxMuted] = useState<boolean>(readSavedSfxMuted);
   const [focusedTermId, setFocusedTermId] = useState<string | null>(null);
 
-  // Sync dark mode class on <html> and persist preference
+  const dict = useMemo(() => getDictionary(uiLang), [uiLang]);
+
+  // Sync dark mode class on <html>, mobile theme-color meta, and persist preference
   useEffect(() => {
     const root = document.documentElement;
     if (isDark) {
@@ -95,12 +123,50 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
+    const themeMeta = document.getElementById('app-theme-color');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#0B0F17' : '#F8F9FA');
+    }
     try {
       localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
     } catch {
       // Ignore
     }
   }, [isDark]);
+
+  // Unlock mobile window.speechSynthesis and Web Audio on the very first user tap
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      speechEngine.unlock();
+      soundEffects.unlock();
+      window.removeEventListener('touchstart', handleFirstGesture, true);
+      window.removeEventListener('pointerdown', handleFirstGesture, true);
+    };
+    window.addEventListener('touchstart', handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener('pointerdown', handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      window.removeEventListener('touchstart', handleFirstGesture, true);
+      window.removeEventListener('pointerdown', handleFirstGesture, true);
+    };
+  }, []);
+
+  // Sync UI language (lang + dir="rtl"|"ltr") on <html> and persist preference
+  useEffect(() => {
+    const root = document.documentElement;
+    root.lang = uiLang;
+    root.dir = uiLang === 'ar' ? 'rtl' : 'ltr';
+    try {
+      localStorage.setItem(STORAGE_KEYS.lang, uiLang);
+    } catch {
+      // Ignore
+    }
+  }, [uiLang]);
 
   // Persist mastered IDs
   useEffect(() => {
@@ -129,6 +195,16 @@ export default function App() {
     }
   }, [accent, selectedVoiceURI, repeatTwice]);
 
+  // Sync shared SFX mute toggle across Quick Quiz and Smart Memorize
+  useEffect(() => {
+    soundEffects.setMuted(sfxMuted);
+    try {
+      localStorage.setItem(SFX_MUTED_STORAGE_KEY, String(sfxMuted));
+    } catch {
+      // Ignore
+    }
+  }, [sfxMuted]);
+
   const activeSheetTerms = useMemo(
     () => filterTermsBySheet(TERMINOLOGY_DATA, sheetFilter),
     [sheetFilter]
@@ -147,6 +223,15 @@ export default function App() {
       } else {
         next.add(id);
       }
+      return next;
+    });
+  }, []);
+
+  const handleMarkMastered = useCallback((id: string) => {
+    setMasteredIds((prev) => {
+      if (prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.add(id);
       return next;
     });
   }, []);
@@ -173,6 +258,9 @@ export default function App() {
         onModeChange={handleModeChange}
         isDark={isDark}
         onToggleTheme={() => setIsDark((prev) => !prev)}
+        lang={uiLang}
+        onToggleLang={() => setUiLang((prev) => (prev === 'en' ? 'ar' : 'en'))}
+        dict={dict}
       />
 
       <StudyToolbar
@@ -189,6 +277,8 @@ export default function App() {
         onToggleRepeat={() => setRepeatTwice((prev) => !prev)}
         masteredCount={masteryStats.mastered}
         totalCount={masteryStats.total}
+        lang={uiLang}
+        dict={dict}
       />
 
       <main className="flex-1">
@@ -202,6 +292,8 @@ export default function App() {
             repeatTwice={repeatTwice}
             initialTermId={focusedTermId}
             onClearInitialTerm={handleClearInitialTerm}
+            lang={uiLang}
+            dict={dict}
           />
         )}
 
@@ -215,6 +307,8 @@ export default function App() {
             voiceURI={selectedVoiceURI}
             repeatTwice={repeatTwice}
             onInspectTerm={handleInspectTerm}
+            lang={uiLang}
+            dict={dict}
           />
         )}
 
@@ -225,15 +319,45 @@ export default function App() {
             accent={accent}
             voiceURI={selectedVoiceURI}
             repeatTwice={repeatTwice}
+            sfxMuted={sfxMuted}
+            onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
+            lang={uiLang}
+            dict={dict}
+          />
+        )}
+
+        {activeMode === 'smart' && (
+          <SmartMemorizeView
+            pool={activeSheetTerms}
+            allTerms={TERMINOLOGY_DATA}
+            sheetFilter={sheetFilter}
+            masteredIds={masteredIds}
+            onMarkMastered={handleMarkMastered}
+            accent={accent}
+            voiceURI={selectedVoiceURI}
+            repeatTwice={repeatTwice}
+            sfxMuted={sfxMuted}
+            onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
+            lang={uiLang}
+            dict={dict}
           />
         )}
       </main>
 
-      <footer className="border-t border-[#E2E6EC] py-5 text-center text-xs text-[#6B7280] dark:border-[#232D3F] dark:text-[#9CA3AF]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          Tyrannus&rsquo; Orthodox Theological Seminary · English for Theology ST250 · Sheets 1–4 &amp; 7–12 ({TERMINOLOGY_DATA.length} Terms)
+      <footer className="border-t border-[#E2E6EC] pb-24 pt-5 text-center text-xs text-[#6B7280] dark:border-[#232D3F] dark:text-[#9CA3AF] md:py-5">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
+          <PWAInstallButton dict={dict} />
+          <div>{dict.footer(TERMINOLOGY_DATA.length)}</div>
         </div>
       </footer>
+
+      <OfflineIndicator dict={dict} />
+
+      <MobileBottomNav
+        activeMode={activeMode}
+        onModeChange={handleModeChange}
+        dict={dict}
+      />
     </div>
   );
 }

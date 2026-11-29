@@ -10,6 +10,21 @@ export interface QuizQuestion {
   correctId: string;
 }
 
+export type QuizResultTier = 'perfect' | 'passed' | 'retry';
+
+/**
+ * Classifies a completed quiz score into one of three celebration tiers:
+ * - 'perfect': 100% score (every question answered correctly)
+ * - 'passed': strictly above 50% (score / total > 0.5)
+ * - 'retry': 50% or below (score / total <= 0.5)
+ */
+export function getQuizResultTier(score: number, total: number): QuizResultTier {
+  if (total <= 0 || score <= 0) return 'retry';
+  if (score >= total) return 'perfect';
+  if (score * 2 > total) return 'passed';
+  return 'retry';
+}
+
 /**
  * Normalizes Arabic and Latin text so instant search tolerates hamza variants,
  * taa marbuta, alif maqsura, and diacritics (tashkeel).
@@ -150,4 +165,26 @@ export function formatCardIndex(index: number, total: number): string {
   }
   const safeIndex = Math.min(Math.max(0, index), total - 1) + 1;
   return `${safeIndex} / ${total}`;
+}
+
+/**
+ * Classifies a horizontal touch drag on a flashcard as 'next', 'prev', or null.
+ * Rejects mostly-vertical scroll gestures (|dx| must exceed |dy| * 1.2) and small taps.
+ * Respects RTL reading order when isRtl is true.
+ */
+export function classifyHorizontalSwipe(
+  dx: number,
+  dy: number,
+  isRtl = false,
+  thresholdPx = 48
+): 'next' | 'prev' | null {
+  const absX = Math.abs(dx);
+  const absY = Math.abs(dy);
+  if (absX < thresholdPx) return null;
+  if (absX <= absY * 1.2) return null;
+  const swipedLeft = dx < 0;
+  if (isRtl) {
+    return swipedLeft ? 'prev' : 'next';
+  }
+  return swipedLeft ? 'next' : 'prev';
 }

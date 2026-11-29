@@ -17,6 +17,12 @@ import {
   type SpeechSpeed,
   type VoiceAccent,
 } from '../utils/speechEngine';
+import {
+  getLocalizedSheetLabel,
+  getLocalizedSheetShortLabel,
+  type UiDictionary,
+  type UiLanguage,
+} from '../utils/i18n';
 
 interface TermListViewProps {
   allTerms: readonly TermEntry[];
@@ -27,13 +33,9 @@ interface TermListViewProps {
   voiceURI: string | null;
   repeatTwice: boolean;
   onInspectTerm: (termId: string) => void;
+  lang: UiLanguage;
+  dict: UiDictionary;
 }
-
-const MASTERY_TABS: { id: MasteryFilter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'unmastered', label: 'To Study' },
-  { id: 'mastered', label: 'Mastered' },
-];
 
 export function TermListView({
   allTerms,
@@ -44,7 +46,15 @@ export function TermListView({
   voiceURI,
   repeatTwice,
   onInspectTerm,
+  lang,
+  dict,
 }: TermListViewProps) {
+  const t = dict.termList;
+  const masteryTabs: { id: MasteryFilter; label: string }[] = [
+    { id: 'all', label: t.filterAll },
+    { id: 'unmastered', label: t.filterToStudy },
+    { id: 'mastered', label: t.filterMastered },
+  ];
   const [searchQuery, setSearchQuery] = useState('');
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
@@ -84,10 +94,10 @@ export function TermListView({
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F3F4F6] sm:text-3xl">
-            Terminology Index
+            {t.title}
           </h1>
           <p className="mt-1 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
-            Search across English and Arabic terms, listen at 1.0× or 0.7× speed, and track mastery.
+            {t.subtitle}
           </p>
         </div>
 
@@ -95,26 +105,26 @@ export function TermListView({
           {/* Bilingual Instant Search */}
           <div className="relative min-w-[260px] flex-1 sm:w-80">
             <label htmlFor="term-search-input" className="sr-only">
-              Search English or Arabic terms
+              {t.searchAria}
             </label>
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]"
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B7280]"
               aria-hidden="true"
             />
             <input
               id="term-search-input"
-              type="search"
+              type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search English or Arabic..."
-              className="min-h-10 w-full rounded-lg border border-[#E2E6EC] bg-white py-2 pl-9 pr-9 text-sm text-[#111827] placeholder:text-[#6B7280] focus:border-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/20 dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] dark:focus:border-[#60A5FA] dark:focus:ring-[#60A5FA]/20"
+              placeholder={t.searchPlaceholder}
+              className="min-h-[48px] w-full rounded-xl border border-[#E2E6EC] bg-white py-2.5 ps-10 pe-11 text-base text-[#111827] placeholder:text-[#6B7280] focus:border-[#1E3A8A] focus:outline-none focus:ring-2 focus:ring-[#1E3A8A]/20 dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:placeholder:text-[#6B7280] dark:focus:border-[#60A5FA] dark:focus:ring-[#60A5FA]/20 sm:min-h-10 sm:rounded-lg sm:py-2 sm:ps-9 sm:pe-9"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#6B7280] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
+                aria-label={t.clearSearch}
+                className="absolute end-1.5 top-1/2 inline-flex min-h-[40px] min-w-[40px] -translate-y-1/2 items-center justify-center rounded-lg text-[#6B7280] hover:text-[#111827] dark:hover:text-[#F3F4F6]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -127,7 +137,7 @@ export function TermListView({
             aria-label="Filter by mastery"
             className="inline-flex items-center rounded-lg border border-[#E2E6EC] bg-[#F1F5F9] p-1 dark:border-[#232D3F] dark:bg-[#0B0F17]"
           >
-            {MASTERY_TABS.map((tab) => {
+            {masteryTabs.map((tab) => {
               const active = masteryFilter === tab.id;
               return (
                 <button
@@ -152,7 +162,7 @@ export function TermListView({
       {/* Results Count Metadata */}
       <div className="mt-5 flex items-center justify-between text-xs text-[#4B5563] dark:text-[#9CA3AF]">
         <p className="tabular-nums">
-          Showing {visibleTerms.length} of {totalInSheet} terms
+          {t.showingOf(visibleTerms.length, totalInSheet)}
         </p>
         {(searchQuery || masteryFilter !== 'all') && (
           <button
@@ -163,7 +173,7 @@ export function TermListView({
             }}
             className="font-medium text-[#1E3A8A] underline underline-offset-4 hover:text-[#1E40AF] dark:text-[#60A5FA]"
           >
-            Reset filters
+            {t.resetFilters}
           </button>
         )}
       </div>
@@ -172,33 +182,33 @@ export function TermListView({
       {visibleTerms.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-[#E2E6EC] bg-white px-6 py-14 text-center dark:border-[#232D3F] dark:bg-[#131A26]">
           <p className="text-base font-medium text-[#111827] dark:text-[#F3F4F6]">
-            No matching terms found
+            {t.noMatchesTitle}
           </p>
           <p className="mt-1.5 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
-            Try a different English or Arabic keyword, or clear the active mastery filter.
+            {t.noMatchesHint}
           </p>
         </div>
       ) : (
         <>
           {/* Desktop Editorial Table View */}
           <div className="mt-4 hidden overflow-hidden rounded-2xl border border-[#E2E6EC] bg-white dark:border-[#232D3F] dark:bg-[#131A26] md:block">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full border-collapse text-start">
               <thead>
                 <tr className="border-b border-[#E2E6EC] bg-[#F8FAFC] text-xs font-semibold text-[#4B5563] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#9CA3AF]">
-                  <th scope="col" className="w-14 py-3.5 pl-5 pr-2">
-                    Done
+                  <th scope="col" className="w-14 py-3.5 ps-5 pe-2 text-start">
+                    {t.colDone}
                   </th>
-                  <th scope="col" className="w-20 px-3 py-3.5">
-                    Ref
+                  <th scope="col" className="w-20 px-3 py-3.5 text-start">
+                    {t.colRef}
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
-                    English Term &amp; Pronunciation
+                  <th scope="col" className="px-4 py-3.5 text-start">
+                    {t.colEnglish}
                   </th>
                   <th scope="col" className="px-4 py-3.5 text-right">
-                    Arabic Translation
+                    {t.colArabic}
                   </th>
-                  <th scope="col" className="w-52 py-3.5 pl-4 pr-5 text-right">
-                    Audio &amp; Study
+                  <th scope="col" className="w-52 py-3.5 ps-4 pe-5 text-end">
+                    {t.colAudio}
                   </th>
                 </tr>
               </thead>
@@ -217,7 +227,7 @@ export function TermListView({
                           : ''
                       }`}
                     >
-                      <td className="py-4 pl-5 pr-2 align-top">
+                      <td className="py-4 ps-5 pe-2 align-top">
                         <input
                           type="checkbox"
                           checked={isMastered}
@@ -229,12 +239,16 @@ export function TermListView({
 
                       <td className="whitespace-nowrap px-3 py-4 align-top text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                         <span className="tabular-nums font-medium">
-                          S{term.sheet} · {String(term.sheetIndex).padStart(2, '0')}
+                          {getLocalizedSheetShortLabel(term.sheet, lang)} · {String(term.sheetIndex).padStart(2, '0')}
                         </span>
                       </td>
 
                       <td className="px-4 py-4 align-top">
-                        <div className="font-display text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                        <div
+                          dir="ltr"
+                          lang="en"
+                          className="font-display text-left text-base font-semibold text-[#111827] dark:text-[#F3F4F6]"
+                        >
                           {term.english}
                         </div>
                         <div
@@ -260,7 +274,7 @@ export function TermListView({
                         </p>
                       </td>
 
-                      <td className="whitespace-nowrap py-4 pl-4 pr-5 align-top text-right">
+                      <td className="whitespace-nowrap py-4 ps-4 pe-5 align-top text-end">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             type="button"
@@ -272,7 +286,10 @@ export function TermListView({
                                 : 'border-[#E2E6EC] bg-white text-[#111827] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6] dark:hover:bg-[#1E293B]'
                             }`}
                           >
-                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Volume2
+                              className={`h-3.5 w-3.5 ${normalSpeaking ? 'animate-speaker-pulse' : ''}`}
+                              aria-hidden="true"
+                            />
                             <span className="tabular-nums">1.0×</span>
                           </button>
 
@@ -286,7 +303,10 @@ export function TermListView({
                                 : 'border-[#E2E6EC] bg-white text-[#374151] hover:bg-[#EFF6FF] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#D1D5DB] dark:hover:bg-[#1E293B]'
                             }`}
                           >
-                            <Turtle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Turtle
+                              className={`h-3.5 w-3.5 ${slowSpeaking ? 'animate-speaker-pulse' : ''}`}
+                              aria-hidden="true"
+                            />
                             <span className="tabular-nums">0.7×</span>
                           </button>
 
@@ -294,7 +314,7 @@ export function TermListView({
                             type="button"
                             onClick={() => onInspectTerm(term.id)}
                             aria-label={`Open ${term.english} in flashcards`}
-                            title="Open in Flashcards"
+                            title={t.openInFlashcards}
                             className="inline-flex min-h-9 items-center justify-center rounded-lg border border-transparent px-2 py-1.5 text-[#4B5563] transition-colors hover:border-[#E2E6EC] hover:bg-[#F1F5F9] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#232D3F] dark:hover:bg-[#1C2536] dark:hover:text-[#F3F4F6]"
                           >
                             <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -325,9 +345,13 @@ export function TermListView({
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="tabular-nums text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                        Sheet {term.sheet} · Entry {String(term.sheetIndex).padStart(2, '0')}
+                        {getLocalizedSheetLabel(term.sheet, lang)} · {String(term.sheetIndex).padStart(2, '0')}
                       </p>
-                      <h3 className="font-display mt-1 text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                      <h3
+                        dir="ltr"
+                        lang="en"
+                        className="font-display mt-1 text-left text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]"
+                      >
                         {term.english}
                       </h3>
                     </div>
@@ -340,7 +364,7 @@ export function TermListView({
                         aria-label={`Mark ${term.english} as mastered`}
                         className="h-4 w-4 rounded border-[#CBD5E1] accent-[#1E3A8A] dark:accent-[#60A5FA]"
                       />
-                      <span>Mastered</span>
+                      <span>{t.masteredLabel}</span>
                     </label>
                   </div>
 
@@ -352,18 +376,21 @@ export function TermListView({
                     {term.arabic}
                   </p>
 
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleSpeakRow(term, 1.0)}
                       aria-label={`Pronounce ${term.english} at normal speed`}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
                         normalSpeaking
-                          ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
+                          ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
                           : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#111827] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#F3F4F6]'
                       }`}
                     >
-                      <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Volume2
+                        className={`h-4 w-4 ${normalSpeaking ? 'animate-speaker-pulse' : ''}`}
+                        aria-hidden="true"
+                      />
                       <span>1.0×</span>
                     </button>
 
@@ -371,23 +398,26 @@ export function TermListView({
                       type="button"
                       onClick={() => handleSpeakRow(term, 0.7)}
                       aria-label={`Pronounce ${term.english} slowly`}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium ${
+                      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
                         slowSpeaking
-                          ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6]'
+                          ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white ring-4 ring-[#1E3A8A]/20 dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:ring-[#60A5FA]/25'
                           : 'border-[#E2E6EC] bg-[#F8F9FA] text-[#374151] dark:border-[#232D3F] dark:bg-[#0F172A] dark:text-[#D1D5DB]'
                       }`}
                     >
-                      <Turtle className="h-3.5 w-3.5" aria-hidden="true" />
+                      <Turtle
+                        className={`h-4 w-4 ${slowSpeaking ? 'animate-speaker-pulse' : ''}`}
+                        aria-hidden="true"
+                      />
                       <span>0.7×</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onInspectTerm(term.id)}
-                      className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-[#1E3A8A] hover:bg-[#EFF6FF] dark:text-[#60A5FA] dark:hover:bg-[#1E293B]"
+                      className="ms-auto inline-flex min-h-[48px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[#1E3A8A] hover:bg-[#EFF6FF] dark:text-[#60A5FA] dark:hover:bg-[#1E293B]"
                     >
-                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Focus Card</span>
+                      <BookOpen className="h-4 w-4" aria-hidden="true" />
+                      <span>{t.focusCard}</span>
                     </button>
                   </div>
                 </li>
