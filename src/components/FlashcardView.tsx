@@ -486,12 +486,9 @@ export function FlashcardView({
               {currentTerm.english}
             </h2>
 
-            {/* Phonetic Pronunciation Guides */}
-            <div className="mt-4 space-y-1.5">
-              <p className="text-sm font-medium text-[#4B5563] dark:text-[#9CA3AF]">
-                {currentTerm.phonetic}
-              </p>
-              {showArabicPronunciation && (
+            {/* Arabic Pronunciation Aid */}
+            {showArabicPronunciation && (
+              <div className="mt-3">
                 <p
                   dir="rtl"
                   lang="ar"
@@ -499,8 +496,8 @@ export function FlashcardView({
                 >
                   النطق التقريبي: {currentTerm.arabicPhonetic}
                 </p>
-              )}
-            </div>
+              </div>
+            )}
 
             {/* Pronunciation Audio Controls: Normal (1.0x) & Slow (0.7x) */}
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">

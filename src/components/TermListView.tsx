@@ -237,17 +237,10 @@ export function TermListView({
                         <div className="font-display text-base font-semibold text-[#111827] dark:text-[#F3F4F6]">
                           {term.english}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
-                          <span className="font-phonetic text-[#1E3A8A] dark:text-[#93C5FD]">
-                            {term.ipa}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{term.phonetic}</span>
-                        </div>
                         <div
                           dir="rtl"
                           lang="ar"
-                          className="font-arabic mt-0.5 text-left text-xs text-[#6B7280] dark:text-[#9CA3AF]"
+                          className="font-arabic mt-1 text-left text-xs text-[#6B7280] dark:text-[#9CA3AF]"
                         >
                           {term.arabicPhonetic}
                         </div>
@@ -337,12 +330,6 @@ export function TermListView({
                       <h3 className="font-display mt-1 text-lg font-semibold text-[#111827] dark:text-[#F3F4F6]">
                         {term.english}
                       </h3>
-                      <p className="font-phonetic mt-1 text-xs text-[#1E3A8A] dark:text-[#93C5FD]">
-                        {term.ipa}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
-                        {term.phonetic}
-                      </p>
                     </div>
 
                     <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-xs font-medium text-[#374151] dark:text-[#D1D5DB]">
