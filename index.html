@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ST250 Theology Lexicon — English &amp; Arabic Study Companion</title>
+    <meta
+      name="description"
+      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1 and 2 with flashcards, audio pronunciation, auto-play presentation, searchable index, and quizzes."
+    />
+    <meta property="og:title" content="ST250 Theology Lexicon — English &amp; Arabic Study Companion" />
+    <meta
+      property="og:description"
+      content="Interactive bilingual study companion for ST250 English for Theology Terminology Sheets 1 and 2 with flashcards, audio pronunciation, auto-play presentation, searchable index, and quizzes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('st250-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8F9FA] text-[#111827] dark:bg-[#0B0F17] dark:text-[#F3F4F6] antialiased selection:bg-[#1E3A8A]/15 selection:text-[#1E3A8A] dark:selection:bg-[#60A5FA]/25 dark:selection:text-[#BFDBFE]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

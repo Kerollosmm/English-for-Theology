@@ -1,0 +1,153 @@
+import type { SheetFilter, SheetNumber, TermEntry } from '../data/terminology';
+
+export type { SheetFilter } from '../data/terminology';
+export type MasteryFilter = 'all' | 'unmastered' | 'mastered';
+export type QuizDirection = 'en-to-ar' | 'ar-to-en';
+
+export interface QuizQuestion {
+  term: TermEntry;
+  options: TermEntry[];
+  correctId: string;
+}
+
+/**
+ * Normalizes Arabic and Latin text so instant search tolerates hamza variants,
+ * taa marbuta, alif maqsura, and diacritics (tashkeel).
+ */
+export function normalizeSearchText(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ');
+}
+
+export function parseSheetNumber(sheetFilter: SheetFilter): SheetNumber | null {
+  if (sheetFilter === 'all') return null;
+  const parsed = Number(sheetFilter.replace('sheet', ''));
+  return Number.isFinite(parsed) ? (parsed as SheetNumber) : null;
+}
+
+export function filterTermsBySheet(
+  terms: readonly TermEntry[],
+  sheetFilter: SheetFilter
+): TermEntry[] {
+  const sheetNum = parseSheetNumber(sheetFilter);
+  if (sheetNum === null) {
+    return [...terms];
+  }
+  return terms.filter((term) => term.sheet === sheetNum);
+}
+
+export function filterTerms(
+  terms: readonly TermEntry[],
+  options: {
+    sheetFilter: SheetFilter;
+    searchQuery?: string;
+    masteryFilter?: MasteryFilter;
+    masteredIds?: ReadonlySet<string>;
+  }
+): TermEntry[] {
+  const { sheetFilter, searchQuery = '', masteryFilter = 'all', masteredIds } = options;
+  const bySheet = filterTermsBySheet(terms, sheetFilter);
+
+  const normalizedQuery = normalizeSearchText(searchQuery);
+
+  return bySheet.filter((term) => {
+    if (masteryFilter === 'mastered' && masteredIds && !masteredIds.has(term.id)) {
+      return false;
+    }
+    if (masteryFilter === 'unmastered' && masteredIds && masteredIds.has(term.id)) {
+      return false;
+    }
+
+    if (!normalizedQuery) {
+      return true;
+    }
+
+    const searchableHaystack = normalizeSearchText(
+      `${term.english} ${term.arabic} ${term.phonetic} ${term.arabicPhonetic}`
+    );
+    return searchableHaystack.includes(normalizedQuery);
+  });
+}
+
+export function computeMasteryStats(
+  terms: readonly TermEntry[],
+  masteredIds: ReadonlySet<string>
+): { mastered: number; total: number; percentage: number } {
+  const total = terms.length;
+  if (total === 0) {
+    return { mastered: 0, total: 0, percentage: 0 };
+  }
+  let mastered = 0;
+  for (const term of terms) {
+    if (masteredIds.has(term.id)) {
+      mastered += 1;
+    }
+  }
+  return {
+    mastered,
+    total,
+    percentage: Math.round((mastered / total) * 100),
+  };
+}
+
+/**
+ * Deterministic Fisher-Yates shuffle supporting an optional RNG function for tests.
+ */
+export function shuffleArray<T>(
+  items: readonly T[],
+  rng: () => number = Math.random
+): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Generates multiple-choice quiz questions using the active term pool,
+ * ensuring 4 distinct options per question and pulling distractors from
+ * the full pool if the filtered subset has fewer than 4 items.
+ */
+export function buildQuizQuestions(
+  pool: readonly TermEntry[],
+  fallbackPool: readonly TermEntry[],
+  count: number,
+  rng: () => number = Math.random
+): QuizQuestion[] {
+  if (pool.length === 0) {
+    return [];
+  }
+
+  const effectiveCount = Math.min(Math.max(1, count), pool.length);
+  const selectedTerms = shuffleArray(pool, rng).slice(0, effectiveCount);
+  const distractorSource = pool.length >= 4 ? pool : fallbackPool;
+
+  return selectedTerms.map((term) => {
+    const candidates = distractorSource.filter(
+      (candidate) => candidate.id !== term.id && candidate.arabic !== term.arabic
+    );
+    const distractors = shuffleArray(candidates, rng).slice(0, 3);
+    const options = shuffleArray([term, ...distractors], rng);
+    return {
+      term,
+      options,
+      correctId: term.id,
+    };
+  });
+}
+
+export function formatCardIndex(index: number, total: number): string {
+  if (total === 0) {
+    return '0 / 0';
+  }
+  const safeIndex = Math.min(Math.max(0, index), total - 1) + 1;
+  return `${safeIndex} / ${total}`;
+}
