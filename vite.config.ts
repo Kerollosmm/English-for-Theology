@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages project site: served under /English-for-Theology/
+    base: '/English-for-Theology/',
     plugins: [
       react(),
       tailwindcss(),
