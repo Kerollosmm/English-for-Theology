@@ -9,13 +9,14 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
-  }
-
-  .dark body {
-    letter-spacing: 0.01em;
+    overflow-y: auto;
+    overflow-x: clip;
+    height: auto;
+    min-height: 100%;
+    touch-action: manipulation;
   }
 
   .font-display {
@@ -45,203 +46,35 @@
   }
 }
 
-/* Sacred Manuscript elevated folio card with delicate corner filigree */
-.manuscript-folio {
-  box-shadow:
-    0 1px 2px rgba(28, 25, 23, 0.04),
-    0 12px 32px -12px rgba(120, 90, 40, 0.12);
+/* Lightweight GPU-accelerated 3D flashcard flip (250ms ease-out) */
+.card-flip-scene {
+  perspective: 1000px;
 }
 
-.dark .manuscript-folio {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 16px 40px -12px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(212, 175, 55, 0.07);
-}
-
-/* Interactive tactile lift & warm gold border glow for 3D flashcards */
-.manuscript-folio-interactive {
-  transition:
-    box-shadow 260ms cubic-bezier(0.23, 1, 0.32, 1),
-    border-color 260ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.flashcard-stage-interactive:hover .manuscript-folio-interactive {
-  border-color: rgba(154, 107, 30, 0.58);
-  box-shadow:
-    0 4px 10px rgba(28, 25, 23, 0.06),
-    0 20px 44px -14px rgba(154, 107, 30, 0.24),
-    0 0 0 1px rgba(154, 107, 30, 0.14);
-}
-
-.dark .flashcard-stage-interactive:hover .manuscript-folio-interactive {
-  border-color: rgba(212, 175, 55, 0.45);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.55),
-    0 22px 48px -14px rgba(0, 0, 0, 0.78),
-    0 0 26px -8px rgba(212, 175, 55, 0.26),
-    inset 0 1px 0 rgba(212, 175, 55, 0.16);
-}
-
-/* True CSS 3D Flashcard Flip */
-.flashcard-scene {
-  perspective: 1200px;
-}
-
-.flashcard-3d-inner {
+.card-flip-inner {
   transform-style: preserve-3d;
-  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
   will-change: transform;
+  transform: rotateY(0deg);
 }
 
-.flashcard-3d-inner.is-flipped {
+.card-flip-inner[data-flipped="true"] {
   transform: rotateY(180deg);
 }
 
-.flashcard-face {
+.card-flip-face {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  grid-area: 1 / 1;
 }
 
-.flashcard-face-back {
+.card-flip-front {
+  transform: rotateY(0deg);
+}
+
+.card-flip-back {
   transform: rotateY(180deg);
 }
 
-/* Card navigation slide + subtle tilt transitions */
-@keyframes flashcard-exit-left {
-  0% {
-    opacity: 1;
-    transform: translateX(0) rotateZ(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-68px) rotateZ(-3.2deg) scale(0.965);
-  }
-}
-
-@keyframes flashcard-exit-right {
-  0% {
-    opacity: 1;
-    transform: translateX(0) rotateZ(0deg) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(68px) rotateZ(3.2deg) scale(0.965);
-  }
-}
-
-@keyframes flashcard-enter-right {
-  0% {
-    opacity: 0;
-    transform: translateX(52px) rotateZ(2.2deg) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) rotateZ(0deg) scale(1);
-  }
-}
-
-@keyframes flashcard-enter-left {
-  0% {
-    opacity: 0;
-    transform: translateX(-52px) rotateZ(-2.2deg) scale(0.985);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) rotateZ(0deg) scale(1);
-  }
-}
-
-.animate-card-exit-left {
-  animation: flashcard-exit-left 280ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
-}
-
-.animate-card-exit-right {
-  animation: flashcard-exit-right 280ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
-}
-
-.animate-card-enter-right {
-  animation: flashcard-enter-right 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.animate-card-enter-left {
-  animation: flashcard-enter-left 360ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-@keyframes sm-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-5px);
-  }
-  40% {
-    transform: translateX(5px);
-  }
-  60% {
-    transform: translateX(-3px);
-  }
-  80% {
-    transform: translateX(3px);
-  }
-}
-
-.animate-sm-shake {
-  animation: sm-shake 0.38s ease-in-out;
-}
-
-@keyframes quiz-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.84) translateY(8px);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(1.04) translateY(-2px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.animate-quiz-pop {
-  animation: quiz-pop 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes quiz-trophy-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-.animate-quiz-float {
-  animation: quiz-trophy-float 2.6s ease-in-out infinite;
-}
-
-@keyframes speaker-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.18);
-    opacity: 0.78;
-  }
-}
-
-.animate-speaker-pulse {
-  animation: speaker-pulse 0.85s ease-in-out infinite;
-}
-
-/* Live 4-bar animated audio equalizer waveform */
+/* Live 4-bar audio equalizer indicator while speechSynthesis is active */
 @keyframes audio-wave-bar {
   0%,
   100% {
@@ -255,15 +88,6 @@
 .animate-wave-bar {
   transform-origin: bottom center;
   animation: audio-wave-bar 0.78s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Native mobile safe-area, glassmorphism depth, & touch ergonomics */
-html,
-body {
-  overflow-x: hidden;
-  touch-action: manipulation;
-  overscroll-behavior-y: contain;
 }
 
 .pb-safe {
@@ -284,111 +108,6 @@ body {
   display: none;
 }
 
-/* Smooth view & tab fade-in + slide-up transition */
-@keyframes view-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-view-enter {
-  animation: view-enter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Native mobile slide-up bottom sheet & desktop pop-in */
-@keyframes bottom-sheet-up {
-  0% {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-bottom-sheet {
-  animation: bottom-sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Slow-drifting ambient radial background glow orbs */
-@keyframes ambient-orb-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(28px, 18px, 0) scale(1.06);
-  }
-}
-
-@keyframes ambient-orb-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-26px, -20px, 0) scale(1.08);
-  }
-}
-
-.animate-ambient-orb-a {
-  animation: ambient-orb-a 22s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-ambient-orb-b {
-  animation: ambient-orb-b 26s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Subtle diagonal gold light-shimmer sweep on primary CTAs */
-@keyframes cta-gold-sweep {
-  0% {
-    transform: translateX(-140%) skewX(-22deg);
-  }
-  38%,
-  100% {
-    transform: translateX(240%) skewX(-22deg);
-  }
-}
-
-.cta-gold-shimmer {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.cta-gold-shimmer::after {
-  content: "";
-  position: absolute;
-  inset-block: -20%;
-  inset-inline-start: 0;
-  width: 42%;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 250, 232, 0.36) 50%,
-    transparent 100%
-  );
-  animation: cta-gold-sweep 4.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.dark .cta-gold-shimmer::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.32) 50%,
-    transparent 100%
-  );
-}
-
 button,
 a,
 [role="tab"] {
@@ -403,6 +122,6 @@ a,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
+

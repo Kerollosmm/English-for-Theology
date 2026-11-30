@@ -190,15 +190,15 @@ export function QuizView({
           <div
             role="group"
             aria-label="Quiz translation direction"
-            className="inline-flex items-center rounded-xl border border-[#D8C59B]/70 bg-[#EFE8D8]/75 p-1 backdrop-blur-md dark:border-amber-400/20 dark:bg-[#0D0F12]/70"
+            className="inline-flex items-center rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] p-1 dark:border-[#262B36] dark:bg-[#161920]"
           >
             <button
               type="button"
               aria-pressed={direction === 'en-to-ar'}
               onClick={() => handleChangeDirection('en-to-ar')}
-              className={`min-h-8 shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150 active:scale-[0.96] ${
+              className={`min-h-8 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
                 direction === 'en-to-ar'
-                  ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/30 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/25'
+                  ? 'bg-[#F7F4ED] text-[#1C1917] ring-1 ring-[#9A6B1E]/35 dark:bg-[#232833] dark:text-[#F5F3EF] dark:ring-[#D4AF37]/35'
                   : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF]'
               }`}
             >
@@ -208,9 +208,9 @@ export function QuizView({
               type="button"
               aria-pressed={direction === 'ar-to-en'}
               onClick={() => handleChangeDirection('ar-to-en')}
-              className={`min-h-8 shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-all duration-150 active:scale-[0.96] ${
+              className={`min-h-8 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
                 direction === 'ar-to-en'
-                  ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/30 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/25'
+                  ? 'bg-[#F7F4ED] text-[#1C1917] ring-1 ring-[#9A6B1E]/35 dark:bg-[#232833] dark:text-[#F5F3EF] dark:ring-[#D4AF37]/35'
                   : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF]'
               }`}
             >
@@ -222,7 +222,7 @@ export function QuizView({
           <div
             role="group"
             aria-label="Number of questions"
-            className="inline-flex items-center rounded-xl border border-[#D8C59B]/70 bg-[#EFE8D8]/75 p-1 backdrop-blur-md dark:border-amber-400/20 dark:bg-[#0D0F12]/70"
+            className="inline-flex items-center rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] p-1 dark:border-[#262B36] dark:bg-[#161920]"
           >
             {[10, 20, pool.length]
               .filter((val, idx, arr) => val <= pool.length && arr.indexOf(val) === idx)
@@ -234,9 +234,9 @@ export function QuizView({
                     key={cnt}
                     type="button"
                     onClick={() => handleChangeCount(cnt)}
-                    className={`min-h-8 shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium tabular-nums transition-all duration-150 active:scale-[0.96] ${
+                    className={`min-h-8 shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium tabular-nums ${
                       active
-                        ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/30 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/25'
+                        ? 'bg-[#F7F4ED] text-[#1C1917] ring-1 ring-[#9A6B1E]/35 dark:bg-[#232833] dark:text-[#F5F3EF] dark:ring-[#D4AF37]/35'
                         : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF]'
                     }`}
                   >
@@ -250,7 +250,7 @@ export function QuizView({
             type="button"
             aria-pressed={!sfxMuted}
             onClick={onToggleSfxMuted}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/70 bg-[#FFFDF9]/80 px-3 py-1.5 text-xs font-medium text-[#57534E] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] hover:text-[#1C1917] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#57534E] hover:border-[#9A6B1E]/50 hover:text-[#1C1917] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/50"
           >
             {sfxMuted ? (
               <VolumeX className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
@@ -267,25 +267,25 @@ export function QuizView({
         <section
           aria-label="Quiz results"
           data-result-tier={resultTier}
-          className={`manuscript-folio relative overflow-hidden rounded-2xl border bg-[#FFFDF9]/80 backdrop-blur-xl transition-all duration-200 dark:bg-[#15181E]/75 ${
+          className={`relative overflow-hidden rounded-xl border bg-[#FFFFFF] dark:bg-[#161920] ${
             resultTier === 'perfect'
-              ? 'border-[#D4AF37]/70 dark:border-[#D4AF37]/50'
+              ? 'border-[#D4AF37]'
               : resultTier === 'passed'
-                ? 'border-[#9A6B1E]/45 dark:border-amber-400/35'
-                : 'border-[#D8C59B]/75 dark:border-amber-400/20'
+                ? 'border-[#9A6B1E]/60 dark:border-[#D4AF37]/50'
+                : 'border-[#E5DEC9] dark:border-[#262B36]'
           }`}
         >
-          {/* Tiered Celebration Top Accent Strip */}
+          {/* Tiered Top Accent Strip */}
           {resultTier === 'perfect' && (
             <div
               aria-hidden="true"
-              className="h-1.5 w-full bg-gradient-to-r from-[#7F1D1D] via-[#D4AF37] to-[#B45309] dark:from-[#991B1B] dark:via-[#FBBF24] dark:to-[#D4AF37]"
+              className="h-1.5 w-full bg-[#D4AF37]"
             />
           )}
           {resultTier === 'passed' && (
             <div
               aria-hidden="true"
-              className="h-1.5 w-full bg-gradient-to-r from-[#9A6B1E] via-[#D4AF37] to-[#059669] dark:from-[#B89228] dark:via-[#D4AF37] dark:to-[#34D399]"
+              className="h-1.5 w-full bg-[#9A6B1E] dark:bg-[#D4AF37]"
             />
           )}
 
@@ -294,14 +294,14 @@ export function QuizView({
               {/* Tiered Visual Medallion */}
               <div className="mb-4 flex justify-center">
                 {resultTier === 'perfect' ? (
-                  <div className="animate-quiz-pop relative inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D4AF37]/45 bg-[#FEF3C7]/75 text-[#9A6B1E] ring-4 ring-[#D4AF37]/20 dark:border-[#D4AF37]/40 dark:bg-[#D4AF37]/15 dark:text-[#FBBF24] dark:ring-[#D4AF37]/20">
+                  <div className="relative inline-flex h-16 w-16 items-center justify-center rounded-xl border border-[#D4AF37] bg-[#FBF4E2] text-[#9A6B1E] dark:bg-[#232016] dark:text-[#FBBF24]">
                     <Trophy
-                      className="animate-quiz-float h-8 w-8"
+                      className="h-8 w-8"
                       aria-hidden="true"
                     />
                   </div>
                 ) : resultTier === 'passed' ? (
-                  <div className="animate-quiz-pop relative inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[#9A6B1E]/30 bg-[#F4EEE1] text-[#7F1D1D] ring-4 ring-[#9A6B1E]/15 dark:border-amber-400/30 dark:bg-[#D4AF37]/12 dark:text-[#D4AF37] dark:ring-amber-400/15">
+                  <div className="relative inline-flex h-16 w-16 items-center justify-center rounded-xl border border-[#9A6B1E]/40 bg-[#F7F4ED] text-[#7F1D1D] dark:border-[#D4AF37]/40 dark:bg-[#232016] dark:text-[#D4AF37]">
                     <Trophy className="h-7 w-7" aria-hidden="true" />
                     <Star
                       className="absolute -end-1.5 -top-1.5 h-5 w-5 fill-[#D4AF37] text-[#9A6B1E] dark:fill-[#FBBF24] dark:text-[#FBBF24]"
@@ -309,16 +309,16 @@ export function QuizView({
                     />
                   </div>
                 ) : (
-                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E6DEC8] bg-[#F4EEE1] text-[#57534E] dark:border-amber-500/15 dark:bg-[#1C2029] dark:text-[#9CA3AF]">
+                  <div className="inline-flex h-14 w-14 items-center justify-center rounded-xl border border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]">
                     <BookOpen className="h-7 w-7" aria-hidden="true" />
                   </div>
                 )}
               </div>
 
-              {/* 100% Animated Perfect Score Badge */}
+              {/* 100% Perfect Score Badge */}
               {resultTier === 'perfect' ? (
                 <div className="mb-3 flex justify-center">
-                  <span className="animate-quiz-pop inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/60 bg-[#FEF3C7]/85 px-4 py-1 text-xs font-semibold text-[#7F1D1D] shadow-xs dark:border-[#D4AF37]/45 dark:bg-[#D4AF37]/18 dark:text-[#FDE68A]">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4AF37] bg-[#FBF4E2] px-4 py-1 text-xs font-semibold text-[#7F1D1D] dark:bg-[#232016] dark:text-[#FDE68A]">
                     {t.perfectBadge}
                   </span>
                 </div>
@@ -328,7 +328,7 @@ export function QuizView({
                 </p>
               )}
 
-              {/* Tiered Celebratory / Supportive Headline */}
+              {/* Tiered Headline */}
               <h2
                 className={`font-display mx-auto mt-1 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl ${
                   resultTier === 'perfect'
@@ -361,7 +361,7 @@ export function QuizView({
                 <button
                   type="button"
                   onClick={() => startQuiz(pool, Math.min(questionCount, pool.length))}
-                  className="cta-gold-shimmer inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] shadow-xs transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2BF4C]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2BF4C]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>{t.retakeQuiz}</span>
@@ -371,7 +371,7 @@ export function QuizView({
                   <button
                     type="button"
                     onClick={() => startQuiz(missedTerms, missedTerms.length)}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-5 py-2.5 text-sm font-medium text-[#1C1917] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-5 py-2.5 text-sm font-medium text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50"
                   >
                     <span>{t.practiceMissed(missedTerms.length)}</span>
                   </button>
@@ -380,11 +380,11 @@ export function QuizView({
             </div>
 
           {missedTerms.length > 0 && (
-            <div className="mt-8 border-t border-[#E6DEC8] pt-6 dark:border-amber-500/15">
+            <div className="mt-8 border-t border-[#E5DEC9] pt-6 dark:border-[#262B36]">
               <h3 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F3EF]">
                 {t.termsToReview}
               </h3>
-              <ul className="mt-3 divide-y divide-[#E6DEC8]/80 dark:divide-amber-500/10">
+              <ul className="mt-3 divide-y divide-[#E5DEC9] dark:divide-[#262B36]">
                 {missedTerms.map((term) => (
                   <li
                     key={term.id}
@@ -410,10 +410,10 @@ export function QuizView({
                         type="button"
                         onClick={() => handleSpeakTerm(term, 1.0)}
                         aria-label={`Pronounce ${term.english}`}
-                        className={`inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-xl border px-3 py-2 transition-all duration-150 active:scale-[0.96] sm:min-h-9 sm:min-w-0 sm:rounded-lg sm:px-2.5 sm:py-1.5 ${
+                        className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border px-3 py-2 sm:min-h-9 sm:min-w-0 sm:px-2.5 sm:py-1.5 ${
                           speakingKey === `${term.id}-1`
-                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                            : 'border-[#E6DEC8] text-[#1C1917] hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] dark:border-amber-500/15 dark:text-[#F5F3EF] dark:hover:bg-[#1C2029]'
+                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                            : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF]'
                         }`}
                       >
                         {speakingKey === `${term.id}-1` ? (
@@ -436,17 +436,7 @@ export function QuizView({
       ) : (
         /* Active Quiz Question Card */
         currentQuestion && (
-          <article className="manuscript-folio relative overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75">
-            {/* Delicate Corner Filigree */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute start-2.5 top-3 h-3 w-3 border-s border-t border-[#9A6B1E]/35 dark:border-[#D4AF37]/35"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute end-2.5 top-3 h-3 w-3 border-e border-t border-[#9A6B1E]/35 dark:border-[#D4AF37]/35"
-            />
-
+          <article className="relative overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] dark:border-[#262B36] dark:bg-[#161920]">
             {/* Progress Bar */}
             <div
               role="progressbar"
@@ -454,17 +444,17 @@ export function QuizView({
               aria-valuenow={Math.round(((currentIdx + 1) / questions.length) * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1 w-full bg-[#EFE8D8] dark:bg-[#1E222B]"
+              className="h-1 w-full bg-[#EFE8D8] dark:bg-[#262B36]"
             >
               <div
-                className="h-full bg-gradient-to-r from-[#9A6B1E] to-[#B45309] transition-[width] duration-300 dark:from-[#B89228] dark:to-[#D4AF37]"
+                className="h-full bg-[#9A6B1E] dark:bg-[#D4AF37]"
                 style={{
                   width: `${((currentIdx + 1) / questions.length) * 100}%`,
                 }}
               />
             </div>
 
-            <div className="p-6 sm:p-9">
+            <div className="p-5 sm:p-9">
               {/* Unboxed Metadata Bar */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#57534E] dark:text-[#9CA3AF] sm:text-sm">
                 <span className="tabular-nums">
@@ -499,10 +489,10 @@ export function QuizView({
                       <button
                         type="button"
                         onClick={() => handleSpeakTerm(currentQuestion.term, 1.0)}
-                        className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.96] sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium sm:min-h-9 sm:px-3 sm:py-1.5 sm:text-xs ${
                           speakingKey === `${currentQuestion.term.id}-1`
-                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                            : 'border-[#D8C59B]/70 bg-[#F7F3EA]/75 text-[#1C1917] hover:border-[#9A6B1E]/55 hover:bg-[#EFE8D8] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
+                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                            : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/45'
                         }`}
                       >
                         {speakingKey === `${currentQuestion.term.id}-1` ? (
@@ -518,10 +508,10 @@ export function QuizView({
                       <button
                         type="button"
                         onClick={() => handleSpeakTerm(currentQuestion.term, 0.7)}
-                        className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.96] sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium sm:min-h-9 sm:px-3 sm:py-1.5 sm:text-xs ${
                           speakingKey === `${currentQuestion.term.id}-0.7`
-                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                            : 'border-[#D8C59B]/70 bg-[#F7F3EA]/75 text-[#57534E] hover:border-[#9A6B1E]/55 hover:bg-[#EFE8D8] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
+                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                            : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45'
                         }`}
                       >
                         {speakingKey === `${currentQuestion.term.id}-0.7` ? (
@@ -559,7 +549,7 @@ export function QuizView({
                   const isPicked = selectedId === option.id;
 
                   let buttonClasses =
-                    'border-[#D8C59B]/75 bg-[#FFFDF9]/85 text-[#1C1917] hover:border-[#9A6B1E]/60 hover:bg-[#F7F3EA] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#1C2029]';
+                    'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/60 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50';
 
                   if (isAnswered) {
                     if (isCorrectOption) {
@@ -570,7 +560,7 @@ export function QuizView({
                         'border-[#991B1B] bg-[#FEF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/35 dark:text-[#FECACA]';
                     } else {
                       buttonClasses =
-                        'border-[#E6DEC8] bg-[#FFFDF9]/60 text-[#78716C] opacity-70 dark:border-amber-500/10 dark:bg-[#101318]/60 dark:text-[#9CA3AF]';
+                        'border-[#E5DEC9] bg-[#F7F4ED] text-[#78716C] opacity-65 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]';
                     }
                   }
 
@@ -580,9 +570,9 @@ export function QuizView({
                       type="button"
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(option.id)}
-                      className={`flex min-h-16 w-full items-center gap-3 rounded-xl border p-4 text-start transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${buttonClasses}`}
+                      className={`flex min-h-16 w-full items-center gap-3 rounded-lg border p-4 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${buttonClasses}`}
                     >
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 text-xs font-semibold">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 text-xs font-semibold">
                         {OPTION_LETTERS[idx]}
                       </span>
 
@@ -632,7 +622,7 @@ export function QuizView({
               {selectedId !== null && (
                 <div
                   aria-live="polite"
-                  className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E6DEC8] pt-6 dark:border-amber-500/15 sm:flex-row"
+                  className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E5DEC9] pt-6 dark:border-[#262B36] sm:flex-row"
                 >
                   <div className="flex items-center gap-2 text-sm font-medium">
                     {selectedId === currentQuestion.correctId ? (
@@ -665,7 +655,7 @@ export function QuizView({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="cta-gold-shimmer inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] shadow-xs transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2BF4C]"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2BF4C]"
                   >
                     <span>
                       {currentIdx + 1 < questions.length

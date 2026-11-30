@@ -57,7 +57,6 @@ export function AudioSniperGame({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [timedOut, setTimedOut] = useState(false);
   const [lastEarned, setLastEarned] = useState<{ xp: number; bonus: number } | null>(null);
-  const [shaking, setShaking] = useState(false);
   const [speakingRate, setSpeakingRate] = useState<1.0 | 0.7 | null>(null);
 
   const speakTarget = useCallback(
@@ -95,7 +94,6 @@ export function AudioSniperGame({
       setSelectedId(null);
       setTimedOut(false);
       setLastEarned(null);
-      setShaking(false);
     },
     [pool, allTerms]
   );
@@ -134,9 +132,7 @@ export function AudioSniperGame({
   useEffect(() => {
     if (remainingMs === 0 && !isResolved && !disabled && round) {
       setTimedOut(true);
-      setShaking(true);
       onWrongHit();
-      window.setTimeout(() => setShaking(false), 450);
     }
   }, [remainingMs, isResolved, disabled, round, onWrongHit]);
 
@@ -151,15 +147,13 @@ export function AudioSniperGame({
       const earned = onCorrectHit(round.term, 20, bonus);
       setLastEarned({ xp: earned, bonus });
     } else {
-      setShaking(true);
       onWrongHit();
-      window.setTimeout(() => setShaking(false), 450);
     }
   };
 
   if (!round) {
     return (
-      <div className="manuscript-folio rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-10 text-center text-sm text-[#57534E] backdrop-blur-xl dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#9CA3AF]">
+      <div className="rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-10 text-center text-sm text-[#57534E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#9CA3AF]">
         {t.emptyPool}
       </div>
     );
@@ -178,11 +172,7 @@ export function AudioSniperGame({
   const NextArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <article
-      className={`manuscript-folio overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 ${
-        shaking ? 'animate-sm-shake' : ''
-      }`}
-    >
+    <article className="overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] dark:border-[#262B36] dark:bg-[#161920]">
       {/* 10-Second Countdown Bar */}
       <div
         role="progressbar"
@@ -190,10 +180,10 @@ export function AudioSniperGame({
         aria-valuenow={Math.round(timePct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-1.5 w-full bg-[#EFE8D8] dark:bg-[#1C2029]"
+        className="h-1.5 w-full bg-[#EFE8D8] dark:bg-[#262B36]"
       >
         <div
-          className={`h-full transition-[width,background-color] duration-100 ease-linear ${timerColor}`}
+          className={`h-full ${timerColor}`}
           style={{ width: `${timePct}%` }}
         />
       </div>
@@ -240,10 +230,10 @@ export function AudioSniperGame({
               </h2>
             ) : (
               <div
-                className={`inline-flex items-center gap-2.5 rounded-xl border border-dashed px-5 py-2.5 text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2.5 rounded-lg border border-dashed px-5 py-2.5 text-sm font-medium ${
                   speakingRate !== null
-                    ? 'border-[#9A6B1E]/60 bg-[#FBF4E2] text-[#9A6B1E] dark:border-[#D4AF37]/60 dark:bg-[#D4AF37]/12 dark:text-[#FDE68A]'
-                    : 'border-[#D6C7A3] bg-[#F4EEE1]/70 text-[#57534E] dark:border-[#D4AF37]/25 dark:bg-[#101318] dark:text-[#9CA3AF]'
+                    ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#9A6B1E] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                    : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]'
                 }`}
               >
                 {speakingRate !== null ? (
@@ -264,9 +254,7 @@ export function AudioSniperGame({
             <button
               type="button"
               onClick={() => speakTarget(round.term, 1.0)}
-              className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] dark:focus-visible:outline-[#D4AF37] sm:min-h-10 sm:rounded-lg sm:px-4 sm:py-2 ${
-                speakingRate === 1.0 ? 'ring-2 ring-[#9A6B1E]/40 dark:ring-[#D4AF37]/50' : ''
-              }`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] dark:focus-visible:outline-[#D4AF37] sm:min-h-10 sm:px-4"
             >
               {speakingRate === 1.0 ? (
                 <AudioWaveform tone="contrast" size="md" />
@@ -279,10 +267,10 @@ export function AudioSniperGame({
             <button
               type="button"
               onClick={() => speakTarget(round.term, 0.7)}
-              className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.96] sm:min-h-10 sm:rounded-lg sm:px-3.5 sm:py-2 ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium sm:min-h-10 sm:px-3.5 ${
                 speakingRate === 0.7
-                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/30'
-                  : 'border-[#D8C59B]/75 bg-[#F4EEE1]/75 text-[#44403C] hover:border-[#9A6B1E]/40 hover:bg-[#EFE8D8] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]'
+                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                  : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#44403C] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45'
               }`}
             >
               {speakingRate === 0.7 ? (
@@ -297,7 +285,7 @@ export function AudioSniperGame({
               type="button"
               disabled={peeked || isResolved}
               onClick={() => setPeeked(true)}
-              className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/85 px-4 py-2.5 text-sm font-medium text-[#57534E] transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-400/20 dark:bg-[#15181E]/80 dark:text-[#9CA3AF] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029] sm:min-h-10 sm:rounded-lg sm:px-3.5 sm:py-2"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#57534E] hover:border-[#9A6B1E]/55 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#262B36] dark:bg-[#161920] dark:text-[#9CA3AF] dark:hover:border-[#D4AF37]/45 sm:min-h-10 sm:px-3.5"
             >
               <Eye className="h-4 w-4" aria-hidden="true" />
               <span>{peeked ? t.sniperPeekUsed : t.sniperPeek}</span>
@@ -306,13 +294,13 @@ export function AudioSniperGame({
         </div>
 
         {/* 4 Arabic Translation Cards */}
-        <div className="mt-7 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {round.options.map((option, idx) => {
             const isCorrectOption = option.id === round.correctId;
             const isPicked = selectedId === option.id;
 
             let cardClasses =
-              'border-[#D8C59B]/75 bg-[#FFFDF9]/85 text-[#1C1917] hover:border-[#9A6B1E]/60 hover:bg-[#F4EEE1]/75 dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#1C2029]';
+              'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/60 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50';
 
             if (isResolved) {
               if (isCorrectOption) {
@@ -323,7 +311,7 @@ export function AudioSniperGame({
                   'border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/35 dark:text-[#FECACA]';
               } else {
                 cardClasses =
-                  'border-[#E6DEC8] bg-[#FFFDF9]/60 text-[#78716C] opacity-65 dark:border-[#D4AF37]/10 dark:bg-[#101318]/60 dark:text-[#9CA3AF]';
+                  'border-[#E5DEC9] bg-[#F7F4ED] text-[#78716C] opacity-65 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]';
               }
             }
 
@@ -333,9 +321,9 @@ export function AudioSniperGame({
                 type="button"
                 disabled={isResolved || disabled}
                 onClick={() => handleSelectOption(option.id)}
-                className={`flex min-h-[60px] w-full items-center gap-3 rounded-xl border p-4 transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-16 ${cardClasses}`}
+                className={`flex min-h-[60px] w-full items-center gap-3 rounded-lg border p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-16 ${cardClasses}`}
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 text-xs font-semibold">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 text-xs font-semibold">
                   {OPTION_LABELS[idx]}
                 </span>
 
@@ -372,7 +360,7 @@ export function AudioSniperGame({
         {isResolved && !disabled && (
           <div
             aria-live="polite"
-            className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E6DEC8] pt-5 dark:border-[#D4AF37]/15 sm:flex-row"
+            className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E5DEC9] pt-5 dark:border-[#262B36] sm:flex-row"
           >
             <div className="flex flex-wrap items-center gap-2 text-sm font-medium">
               {isHit && lastEarned ? (
@@ -384,7 +372,7 @@ export function AudioSniperGame({
                   <span className="text-[#065F46] dark:text-[#A7F3D0]">
                     {t.sniperHitBonus(lastEarned.xp, lastEarned.bonus)}
                   </span>
-                  <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/40">
+                  <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#353B48]">
                     ·
                   </span>
                   <span className="text-xs font-medium text-[#9A6B1E] dark:text-[#FBBF24]">
@@ -408,7 +396,7 @@ export function AudioSniperGame({
             <button
               type="button"
               onClick={() => loadNextRound(false)}
-              className="cta-gold-shimmer inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:w-auto sm:rounded-lg"
+              className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:w-auto"
             >
               <span>{t.sniperNextTarget}</span>
               <NextArrow className="h-4 w-4" aria-hidden="true" />

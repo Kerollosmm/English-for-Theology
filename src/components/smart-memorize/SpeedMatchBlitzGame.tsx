@@ -206,7 +206,7 @@ export function SpeedMatchBlitzGame({
 
   if (round.pairs.length === 0) {
     return (
-      <div className="manuscript-folio rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-10 text-center text-sm text-[#57534E] backdrop-blur-xl dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#9CA3AF]">
+      <div className="rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-10 text-center text-sm text-[#57534E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#9CA3AF]">
         {t.emptyPool}
       </div>
     );
@@ -215,9 +215,9 @@ export function SpeedMatchBlitzGame({
   const pairsLeft = round.pairs.length - matchedIds.size;
 
   return (
-    <article className="manuscript-folio overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-5 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:p-7">
+    <article className="overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-5 dark:border-[#262B36] dark:bg-[#161920] sm:p-7">
       {/* Top Stopwatch, Best Record & Next Round Header */}
-      <div className="flex flex-col gap-3 border-b border-[#E6DEC8] pb-4 dark:border-[#D4AF37]/15 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#E5DEC9] pb-4 dark:border-[#262B36] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-display text-lg font-semibold text-[#1C1917] dark:text-[#F5F3EF] sm:text-xl">
             {t.blitzTitle}
@@ -237,7 +237,7 @@ export function SpeedMatchBlitzGame({
             </span>
           </div>
 
-          <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/35">
+          <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#353B48]">
             ·
           </span>
 
@@ -253,7 +253,7 @@ export function SpeedMatchBlitzGame({
           <button
             type="button"
             onClick={startFreshRound}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#D8C59B]/75 bg-[#F4EEE1]/75 px-3.5 py-2 text-xs font-medium text-[#1C1917] transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#EFE8D8] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029] sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-3.5 py-2 text-xs font-medium text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/45 sm:min-h-9 sm:px-3 sm:py-1.5"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t.blitzNextRound}</span>
@@ -277,7 +277,7 @@ export function SpeedMatchBlitzGame({
       {isRoundCleared ? (
         <div
           aria-live="polite"
-          className="mt-5 rounded-2xl border border-[#059669]/35 bg-[#ECFDF5] px-6 py-8 text-center dark:border-[#34D399]/30 dark:bg-[#064E3B]/25"
+          className="mt-5 rounded-xl border border-[#059669]/35 bg-[#ECFDF5] px-6 py-8 text-center dark:border-[#34D399]/30 dark:bg-[#064E3B]/25"
         >
           <CheckCircle2
             className="mx-auto h-10 w-10 text-[#059669] dark:text-[#34D399]"
@@ -294,7 +294,7 @@ export function SpeedMatchBlitzGame({
           <button
             type="button"
             onClick={startFreshRound}
-            className="cta-gold-shimmer mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#9A6B1E] px-6 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:rounded-lg sm:px-5"
+            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#9A6B1E] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:px-5"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             <span>{t.blitzNextRound}</span>
@@ -307,7 +307,7 @@ export function SpeedMatchBlitzGame({
           className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
         >
           {/* Left Column: 6 English Cards with Mini Speaker Icons */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <p
               dir={lang === 'ar' ? 'rtl' : 'ltr'}
               className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3AF]"
@@ -327,7 +327,7 @@ export function SpeedMatchBlitzGame({
                   <div
                     key={`en-${term.id}`}
                     aria-hidden="true"
-                    className="flex min-h-[56px] items-center justify-center rounded-xl border border-dashed border-[#059669]/25 bg-[#ECFDF5]/40 text-xs font-medium text-[#059669]/70 transition-all dark:border-[#34D399]/20 dark:bg-[#064E3B]/10 dark:text-[#34D399]/60"
+                    className="flex min-h-[56px] items-center justify-center rounded-lg border border-dashed border-[#059669]/30 bg-[#ECFDF5]/40 text-xs font-medium text-[#059669]/70 dark:border-[#34D399]/25 dark:bg-[#064E3B]/15 dark:text-[#34D399]/60"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
@@ -335,22 +335,22 @@ export function SpeedMatchBlitzGame({
               }
 
               let cls =
-                'border-[#D8C59B]/75 bg-[#FFFDF9]/85 text-[#1C1917] hover:border-[#9A6B1E]/55 hover:bg-[#F4EEE1]/75 dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#1C2029]';
+                'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50';
               if (isFlashing) {
                 cls =
                   'border-[#059669] bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399] dark:bg-[#064E3B]/45 dark:text-[#A7F3D0]';
               } else if (isMismatch) {
                 cls =
-                  'animate-sm-shake border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/45 dark:text-[#FECACA]';
+                  'border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/45 dark:text-[#FECACA]';
               } else if (isSelected) {
                 cls =
-                  'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/15 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25';
+                  'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]';
               }
 
               return (
                 <div
                   key={`en-${term.id}`}
-                  className={`flex min-h-[56px] items-center justify-between gap-2.5 rounded-xl border px-4 py-3 transition-all duration-150 active:scale-[0.97] ${cls}`}
+                  className={`flex min-h-[56px] items-center justify-between gap-2.5 rounded-lg border px-4 py-3 ${cls}`}
                 >
                   <button
                     type="button"
@@ -364,10 +364,10 @@ export function SpeedMatchBlitzGame({
                     type="button"
                     onClick={(e) => handleSpeakMini(e, term)}
                     aria-label={`Pronounce ${term.english}`}
-                    className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border transition-all duration-150 active:scale-[0.94] sm:h-9 sm:w-9 sm:min-h-0 sm:min-w-0 ${
+                    className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border sm:h-9 sm:w-9 sm:min-h-0 sm:min-w-0 ${
                       isSpeaking
-                        ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/30 dark:border-[#D4AF37] dark:bg-[#D4AF37]/20 dark:text-[#FDE68A] dark:ring-[#D4AF37]/40'
-                        : 'border-current/15 bg-[#FFFDF9]/80 text-[#9A6B1E] hover:bg-[#FBF4E2] dark:bg-[#15181E]/80 dark:text-[#D4AF37] dark:hover:bg-[#1C2029]'
+                        ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                        : 'border-[#E5DEC9] bg-[#FFFFFF] text-[#9A6B1E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D4AF37]'
                     }`}
                   >
                     {isSpeaking ? (
@@ -385,7 +385,7 @@ export function SpeedMatchBlitzGame({
           </div>
 
           {/* Right Column: 6 Shuffled Arabic Cards */}
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <p
               dir={lang === 'ar' ? 'rtl' : 'ltr'}
               className="text-xs font-semibold text-[#57534E] dark:text-[#9CA3AF]"
@@ -404,7 +404,7 @@ export function SpeedMatchBlitzGame({
                   <div
                     key={`ar-${term.id}`}
                     aria-hidden="true"
-                    className="flex min-h-[56px] items-center justify-center rounded-xl border border-dashed border-[#059669]/25 bg-[#ECFDF5]/40 text-xs font-medium text-[#059669]/70 transition-all dark:border-[#34D399]/20 dark:bg-[#064E3B]/10 dark:text-[#34D399]/60"
+                    className="flex min-h-[56px] items-center justify-center rounded-lg border border-dashed border-[#059669]/30 bg-[#ECFDF5]/40 text-xs font-medium text-[#059669]/70 dark:border-[#34D399]/25 dark:bg-[#064E3B]/15 dark:text-[#34D399]/60"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                   </div>
@@ -412,16 +412,16 @@ export function SpeedMatchBlitzGame({
               }
 
               let cls =
-                'border-[#D8C59B]/75 bg-[#FFFDF9]/85 text-[#1C1917] hover:border-[#9A6B1E]/55 hover:bg-[#F4EEE1]/75 dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50 dark:hover:bg-[#1C2029]';
+                'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50';
               if (isFlashing) {
                 cls =
                   'border-[#059669] bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399] dark:bg-[#064E3B]/45 dark:text-[#A7F3D0]';
               } else if (isMismatch) {
                 cls =
-                  'animate-sm-shake border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/45 dark:text-[#FECACA]';
+                  'border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/45 dark:text-[#FECACA]';
               } else if (isSelected) {
                 cls =
-                  'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/15 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25';
+                  'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]';
               }
 
               return (
@@ -432,7 +432,7 @@ export function SpeedMatchBlitzGame({
                   onClick={() => handleClickArabic(term)}
                   dir="rtl"
                   lang="ar"
-                  className={`font-arabic flex min-h-[56px] w-full items-center justify-start rounded-xl border px-4 py-3 text-right leading-snug transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
+                  className={`font-arabic flex min-h-[56px] w-full items-center justify-start rounded-lg border px-4 py-3 text-right leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
                     term.arabic.length > 90 ? 'text-xs sm:text-sm' : 'text-sm font-medium sm:text-base'
                   } ${cls}`}
                 >

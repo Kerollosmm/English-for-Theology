@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -12,6 +12,8 @@ import {
 import type { TermEntry } from '../data/terminology';
 import {
   filterTerms,
+  sliceTermBatch,
+  TERM_INDEX_BATCH_SIZE,
   type MasteryFilter,
   type SheetFilter,
 } from '../utils/studyLogic';
@@ -63,6 +65,12 @@ export function TermListView({
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [expandedTermId, setExpandedTermId] = useState<string | null>(null);
+  const [batchLimit, setBatchLimit] = useState<number>(TERM_INDEX_BATCH_SIZE);
+
+  // Reset rendered batch size to 40 whenever filter criteria change
+  useEffect(() => {
+    setBatchLimit(TERM_INDEX_BATCH_SIZE);
+  }, [sheetFilter, searchQuery, masteryFilter]);
 
   const visibleTerms = useMemo(
     () =>
@@ -73,6 +81,11 @@ export function TermListView({
         masteredIds,
       }),
     [allTerms, sheetFilter, searchQuery, masteryFilter, masteredIds]
+  );
+
+  const paged = useMemo(
+    () => sliceTermBatch(visibleTerms, batchLimit),
+    [visibleTerms, batchLimit]
   );
 
   const totalInSheet = useMemo(
@@ -122,14 +135,14 @@ export function TermListView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="min-h-[48px] w-full rounded-xl border border-[#E6DEC8] bg-[#FFFDF9] py-2.5 ps-10 pe-10 text-base text-[#1C1917] placeholder:text-[#78716C] transition-all duration-200 focus:border-[#9A6B1E] focus:outline-none focus:ring-2 focus:ring-[#9A6B1E]/20 dark:border-amber-500/15 dark:bg-[#15181E] dark:text-[#F5F3EF] dark:placeholder:text-[#9CA3AF]/70 dark:focus:border-[#D4AF37] dark:focus:ring-[#D4AF37]/20 sm:min-h-10 sm:rounded-lg sm:py-2 sm:ps-9 sm:pe-8 sm:text-sm"
+              className="min-h-[48px] w-full rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] py-2.5 ps-10 pe-10 text-base text-[#1C1917] placeholder:text-[#78716C] focus:border-[#9A6B1E] focus:outline-none dark:border-[#262B36] dark:bg-[#161920] dark:text-[#F5F3EF] dark:placeholder:text-[#9CA3AF]/70 dark:focus:border-[#D4AF37] sm:min-h-10 sm:py-2 sm:ps-9 sm:pe-8 sm:text-sm"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label={t.clearSearch}
-                className="absolute end-1.5 top-1/2 inline-flex min-h-[40px] min-w-[40px] -translate-y-1/2 items-center justify-center rounded-lg text-[#78716C] transition-colors duration-200 hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]"
+                className="absolute end-1.5 top-1/2 inline-flex min-h-[40px] min-w-[40px] -translate-y-1/2 items-center justify-center rounded-lg text-[#78716C] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -140,7 +153,7 @@ export function TermListView({
           <div
             role="group"
             aria-label="Filter by mastery"
-            className="inline-flex shrink-0 items-center rounded-lg border border-[#E6DEC8] bg-[#EFE8D8]/85 p-1 dark:border-amber-500/15 dark:bg-[#0D0F12]"
+            className="inline-flex shrink-0 items-center rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] p-1 dark:border-[#262B36] dark:bg-[#161920]"
           >
             {masteryTabs.map((tab) => {
               const active = masteryFilter === tab.id;
@@ -150,9 +163,9 @@ export function TermListView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setMasteryFilter(tab.id)}
-                  className={`min-h-8 shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium transition-all duration-200 ${
+                  className={`min-h-8 shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium ${
                     active
-                      ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/30 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/25'
+                      ? 'bg-[#F7F4ED] text-[#1C1917] ring-1 ring-[#9A6B1E]/35 dark:bg-[#232833] dark:text-[#F5F3EF] dark:ring-[#D4AF37]/35'
                       : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]'
                   }`}
                 >
@@ -167,7 +180,9 @@ export function TermListView({
       {/* Results Count Metadata */}
       <div className="mt-5 flex items-center justify-between text-xs text-[#57534E] dark:text-[#9CA3AF]">
         <p className="tabular-nums">
-          {t.showingOf(visibleTerms.length, totalInSheet)}
+          {paged.hasMore
+            ? t.showingBatchOf(paged.shownCount, visibleTerms.length, totalInSheet)
+            : t.showingOf(visibleTerms.length, totalInSheet)}
         </p>
         {(searchQuery || masteryFilter !== 'all') && (
           <button
@@ -176,7 +191,7 @@ export function TermListView({
               setSearchQuery('');
               setMasteryFilter('all');
             }}
-            className="font-medium text-[#7F1D1D] underline underline-offset-4 transition-colors duration-200 hover:text-[#9A6B1E] dark:text-[#D4AF37]"
+            className="font-medium text-[#7F1D1D] underline underline-offset-4 hover:text-[#9A6B1E] dark:text-[#D4AF37]"
           >
             {t.resetFilters}
           </button>
@@ -185,7 +200,7 @@ export function TermListView({
 
       {/* Empty Search / Filter State */}
       {visibleTerms.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-[#E6DEC8] bg-[#FFFDF9] px-6 py-14 text-center dark:border-amber-500/15 dark:bg-[#15181E]">
+        <div className="mt-6 rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] px-6 py-14 text-center dark:border-[#262B36] dark:bg-[#161920]">
           <p className="text-base font-medium text-[#1C1917] dark:text-[#F5F3EF]">
             {t.noMatchesTitle}
           </p>
@@ -196,10 +211,10 @@ export function TermListView({
       ) : (
         <>
           {/* Desktop Editorial Table View */}
-          <div className="manuscript-folio mt-4 hidden overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/82 backdrop-blur-xl dark:border-amber-400/20 dark:bg-[#15181E]/78 md:block">
+          <div className="mt-4 hidden overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] dark:border-[#262B36] dark:bg-[#161920] md:block">
             <table className="w-full border-collapse text-start">
               <thead>
-                <tr className="border-b border-[#E6DEC8] bg-[#F4EEE1]/85 text-xs font-semibold text-[#57534E] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#9CA3AF]">
+                <tr className="border-b border-[#E5DEC9] bg-[#F7F4ED] text-xs font-semibold text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]">
                   <th scope="col" className="w-14 py-3.5 ps-5 pe-2 text-start">
                     {t.colDone}
                   </th>
@@ -217,8 +232,8 @@ export function TermListView({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6DEC8]/80 dark:divide-amber-500/10">
-                {visibleTerms.map((term) => {
+              <tbody className="divide-y divide-[#E5DEC9] dark:divide-[#262B36]">
+                {paged.batch.map((term) => {
                   const isMastered = masteredIds.has(term.id);
                   const normalSpeaking = speakingKey === `${term.id}-1`;
                   const slowSpeaking = speakingKey === `${term.id}-0.7`;
@@ -228,11 +243,11 @@ export function TermListView({
                   return (
                     <Fragment key={term.id}>
                       <tr
-                        className={`transition-colors duration-200 hover:bg-[#F7F3EA]/75 dark:hover:bg-[#1B1F27]/75 ${
+                        className={
                           isMastered
-                            ? 'bg-[#FEF3C7]/35 dark:bg-[#D4AF37]/[0.06]'
-                            : ''
-                        }`}
+                            ? 'bg-[#FBF4E2]/55 dark:bg-[#1C1F26]'
+                            : 'hover:bg-[#F7F4ED]/60 dark:hover:bg-[#1B1F28]'
+                        }
                       >
                         <td className="py-4 ps-5 pe-2 align-top">
                           <input
@@ -240,7 +255,7 @@ export function TermListView({
                             checked={isMastered}
                             onChange={() => onToggleMastered(term.id)}
                             aria-label={`Mark ${term.english} as mastered`}
-                            className="mt-1 h-4 w-4 cursor-pointer rounded border-[#D8CCB0] accent-[#9A6B1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-amber-500/30 dark:accent-[#D4AF37]"
+                            className="mt-1 h-4 w-4 cursor-pointer rounded border-[#D8CCB0] accent-[#9A6B1E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-[#353B48] dark:accent-[#D4AF37]"
                           />
                         </td>
 
@@ -275,7 +290,7 @@ export function TermListView({
                                   prev === term.id ? null : term.id
                                 )
                               }
-                              className="mt-2 inline-flex items-center gap-1 rounded-md border border-[#E6DEC8] bg-[#F7F3EA]/90 px-2 py-0.5 text-[11px] font-medium text-[#7F1D1D] transition-colors hover:border-[#9A6B1E]/55 hover:bg-[#FBF4E2] dark:border-amber-500/20 dark:bg-[#101318] dark:text-[#D4AF37] dark:hover:border-[#D4AF37]/45"
+                              className="mt-2 inline-flex items-center gap-1 rounded border border-[#E5DEC9] bg-[#F7F4ED] px-2 py-0.5 text-[11px] font-medium text-[#7F1D1D] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D4AF37] dark:hover:border-[#D4AF37]/45"
                             >
                               <Quote className="h-3 w-3" aria-hidden="true" />
                               <span>{isExpanded ? t.hideExample : t.viewExample}</span>
@@ -308,10 +323,10 @@ export function TermListView({
                               type="button"
                               onClick={() => handleSpeakRow(term, 1.0)}
                               aria-label={`Pronounce ${term.english} at normal speed`}
-                              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+                              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                                 normalSpeaking
-                                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/20 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                                  : 'border-[#E6DEC8] bg-[#FFFDF9] text-[#1C1917] hover:border-[#9A6B1E]/55 hover:bg-[#F4EEE1] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
+                                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                                  : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/45'
                               }`}
                             >
                               {normalSpeaking ? (
@@ -329,10 +344,10 @@ export function TermListView({
                               type="button"
                               onClick={() => handleSpeakRow(term, 0.7)}
                               aria-label={`Pronounce ${term.english} slowly`}
-                              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all duration-200 ${
+                              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                                 slowSpeaking
-                                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/20 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                                  : 'border-[#E6DEC8] bg-[#FFFDF9] text-[#57534E] hover:border-[#9A6B1E]/55 hover:bg-[#F4EEE1] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
+                                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                                  : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45'
                               }`}
                             >
                               {slowSpeaking ? (
@@ -351,7 +366,7 @@ export function TermListView({
                               onClick={() => onInspectTerm(term.id)}
                               aria-label={`Open ${term.english} in flashcards`}
                               title={t.openInFlashcards}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-transparent px-2 py-1.5 text-[#57534E] transition-all duration-200 hover:border-[#E6DEC8] hover:bg-[#F4EEE1] hover:text-[#9A6B1E] dark:text-[#9CA3AF] dark:hover:border-amber-500/20 dark:hover:bg-[#1C2029] dark:hover:text-[#D4AF37]"
+                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-transparent px-2 py-1.5 text-[#57534E] hover:border-[#E5DEC9] hover:bg-[#F7F4ED] hover:text-[#9A6B1E] dark:text-[#9CA3AF] dark:hover:border-[#262B36] dark:hover:bg-[#0D0F12] dark:hover:text-[#D4AF37]"
                             >
                               <BookOpen className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -362,10 +377,10 @@ export function TermListView({
                       {hasExample && isExpanded && (
                         <tr
                           data-example-drawer={term.id}
-                          className="bg-[#FBF4E2]/55 dark:bg-[#101318]/90"
+                          className="bg-[#F7F4ED] dark:bg-[#0D0F12]"
                         >
                           <td colSpan={5} className="px-6 py-3.5">
-                            <div className="rounded-xl border border-[#E6DEC8] bg-[#FFFDF9] px-4 py-3 dark:border-amber-500/20 dark:bg-[#15181E]">
+                            <div className="rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-4 py-3 dark:border-[#262B36] dark:bg-[#161920]">
                               <p className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-[#9A6B1E] uppercase dark:text-[#D4AF37]">
                                 <Quote className="h-3 w-3" aria-hidden="true" />
                                 <span>{t.exampleDrawerTitle}</span>
@@ -401,9 +416,12 @@ export function TermListView({
             </table>
           </div>
 
-          {/* Mobile Stacked Editorial List (Zero Horizontal Overflow) */}
-          <ul className="manuscript-folio mt-4 divide-y divide-[#E6DEC8]/80 overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/82 backdrop-blur-xl dark:divide-amber-500/10 dark:border-amber-400/20 dark:bg-[#15181E]/78 md:hidden">
-            {visibleTerms.map((term) => {
+          {/* Mobile Stacked Editorial List (Batched 40 items at a time, Zero Horizontal Overflow) */}
+          <ul
+            data-term-list-mobile="true"
+            className="mt-4 divide-y divide-[#E5DEC9] overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] dark:divide-[#262B36] dark:border-[#262B36] dark:bg-[#161920] md:hidden"
+          >
+            {paged.batch.map((term) => {
               const isMastered = masteredIds.has(term.id);
               const normalSpeaking = speakingKey === `${term.id}-1`;
               const slowSpeaking = speakingKey === `${term.id}-0.7`;
@@ -414,7 +432,7 @@ export function TermListView({
                 <li
                   key={term.id}
                   className={`p-4 ${
-                    isMastered ? 'bg-[#FEF3C7]/35 dark:bg-[#D4AF37]/[0.06]' : ''
+                    isMastered ? 'bg-[#FBF4E2]/55 dark:bg-[#1C1F26]' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -446,7 +464,7 @@ export function TermListView({
                   <p
                     dir="rtl"
                     lang="ar"
-                    className="font-arabic mt-3 border-t border-[#E6DEC8]/75 pt-3 text-base font-medium leading-relaxed text-[#1C1917] dark:border-amber-500/15 dark:text-[#F5F3EF]"
+                    className="font-arabic mt-3 border-t border-[#E5DEC9] pt-3 text-base font-medium leading-relaxed text-[#1C1917] dark:border-[#262B36] dark:text-[#F5F3EF]"
                   >
                     {term.arabic}
                   </p>
@@ -462,7 +480,7 @@ export function TermListView({
                             prev === term.id ? null : term.id
                           )
                         }
-                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E6DEC8] bg-[#F7F3EA]/90 px-2.5 py-1 text-xs font-medium text-[#7F1D1D] dark:border-amber-500/20 dark:bg-[#101318] dark:text-[#D4AF37]"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-2.5 py-1 text-xs font-medium text-[#7F1D1D] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D4AF37]"
                       >
                         <Quote className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{isExpanded ? t.hideExample : t.viewExample}</span>
@@ -482,12 +500,9 @@ export function TermListView({
                           onClick={(e) => {
                             if (e.target === e.currentTarget) setExpandedTermId(null);
                           }}
-                          className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D0F12]/55 backdrop-blur-sm md:hidden"
+                          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:hidden"
                         >
-                          <div className="manuscript-folio animate-bottom-sheet pb-safe w-full rounded-t-3xl border border-b-0 border-[#D8C59B]/85 bg-[#FFFDF9]/92 px-5 pt-2.5 pb-6 shadow-2xl backdrop-blur-xl dark:border-amber-400/25 dark:bg-[#15181E]/90">
-                            <div className="mb-3 flex justify-center" aria-hidden="true">
-                              <span className="h-1.5 w-11 rounded-full bg-[#D8C59B]/80 dark:bg-amber-400/30" />
-                            </div>
+                          <div className="pb-safe w-full rounded-t-2xl border border-b-0 border-[#E5DEC9] bg-[#FFFFFF] px-5 pt-4 pb-6 dark:border-[#262B36] dark:bg-[#161920]">
                             <div className="mb-3 flex items-center justify-between gap-2">
                               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A6B1E] dark:text-[#D4AF37]">
                                 <Quote className="h-3.5 w-3.5" aria-hidden="true" />
@@ -497,7 +512,7 @@ export function TermListView({
                                 type="button"
                                 onClick={() => setExpandedTermId(null)}
                                 aria-label={dict.pwa.close}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DEC8] bg-[#F7F3EA] text-[#57534E] active:scale-[0.96] dark:border-amber-500/20 dark:bg-[#101318] dark:text-[#9CA3AF]"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]"
                               >
                                 <X className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -509,7 +524,7 @@ export function TermListView({
                             >
                               {term.english}
                             </p>
-                            <div className="space-y-2.5 rounded-2xl border border-[#E6DEC8] bg-[#FBF4E2]/65 p-4 dark:border-amber-500/20 dark:bg-[#101318]">
+                            <div className="space-y-2.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-4 dark:border-[#262B36] dark:bg-[#0D0F12]">
                               {term.exampleEn && (
                                 <p
                                   dir="ltr"
@@ -540,10 +555,10 @@ export function TermListView({
                       type="button"
                       onClick={() => handleSpeakRow(term, 1.0)}
                       aria-label={`Pronounce ${term.english} at normal speed`}
-                      className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.96] ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium ${
                         normalSpeaking
-                          ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                          : 'border-[#E6DEC8] bg-[#F7F3EA]/80 text-[#1C1917] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#F5F3EF]'
+                          ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                          : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#1C1917] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF]'
                       }`}
                     >
                       {normalSpeaking ? (
@@ -561,10 +576,10 @@ export function TermListView({
                       type="button"
                       onClick={() => handleSpeakRow(term, 0.7)}
                       aria-label={`Pronounce ${term.english} slowly`}
-                      className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition-all duration-150 active:scale-[0.96] ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium ${
                         slowSpeaking
-                          ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                          : 'border-[#E6DEC8] bg-[#F7F3EA]/80 text-[#57534E] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#D6D3CD]'
+                          ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                          : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD]'
                       }`}
                     >
                       {slowSpeaking ? (
@@ -581,7 +596,7 @@ export function TermListView({
                     <button
                       type="button"
                       onClick={() => onInspectTerm(term.id)}
-                      className="ms-auto inline-flex min-h-[48px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[#7F1D1D] transition-all duration-150 hover:bg-[#F4EEE1] active:scale-[0.96] dark:text-[#D4AF37] dark:hover:bg-[#1C2029]"
+                      className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-[#7F1D1D] hover:bg-[#F7F4ED] dark:text-[#D4AF37] dark:hover:bg-[#212631]"
                     >
                       <BookOpen className="h-4 w-4" aria-hidden="true" />
                       <span>{t.focusCard}</span>
@@ -591,6 +606,20 @@ export function TermListView({
               );
             })}
           </ul>
+
+          {/* Load More Batch Pagination Button */}
+          {paged.hasMore && (
+            <div className="mt-5 flex justify-center">
+              <button
+                type="button"
+                data-load-more-terms="true"
+                onClick={() => setBatchLimit((prev) => prev + TERM_INDEX_BATCH_SIZE)}
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-lg border border-[#9A6B1E]/50 bg-[#FFFFFF] px-6 py-2.5 text-sm font-semibold text-[#9A6B1E] hover:bg-[#F7F4ED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-[#D4AF37]/50 dark:bg-[#161920] dark:text-[#D4AF37] dark:hover:bg-[#1E232D] dark:focus-visible:outline-[#D4AF37] sm:w-auto"
+              >
+                {t.loadMore(paged.nextBatchSize, paged.remainingCount)}
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

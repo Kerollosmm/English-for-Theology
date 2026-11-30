@@ -113,16 +113,11 @@ export function GlobalSearchModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D0F12]/55 p-0 backdrop-blur-sm sm:items-start sm:px-4 sm:pt-20"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-start sm:px-4 sm:pt-20"
     >
-      <div className="manuscript-folio animate-bottom-sheet pb-safe flex max-h-[84vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl border border-b-0 border-[#D8C59B]/85 bg-[#FFFDF9]/90 shadow-2xl backdrop-blur-xl dark:border-amber-400/25 dark:bg-[#15181E]/88 sm:max-h-[78vh] sm:rounded-2xl sm:border-b sm:pb-0">
-        {/* Mobile Native Bottom-Sheet Drag Handle */}
-        <div className="flex justify-center pt-2.5 pb-1 sm:hidden" aria-hidden="true">
-          <span className="h-1.5 w-11 rounded-full bg-[#D8C59B]/80 dark:bg-amber-400/30" />
-        </div>
-
+      <div className="pb-safe flex max-h-[84vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-b-0 border-[#E5DEC9] bg-[#FFFFFF] dark:border-[#262B36] dark:bg-[#161920] sm:max-h-[78vh] sm:rounded-xl sm:border-b sm:pb-0">
         {/* Top Search Bar */}
-        <div className="flex items-center gap-2.5 border-b border-[#E6DEC8]/85 px-4 py-3 dark:border-amber-500/15 sm:px-5">
+        <div className="flex items-center gap-2.5 border-b border-[#E5DEC9] px-4 py-3 dark:border-[#262B36] sm:px-5">
           <Search
             className="h-5 w-5 shrink-0 text-[#9A6B1E] dark:text-[#D4AF37]"
             aria-hidden="true"
@@ -148,7 +143,7 @@ export function GlobalSearchModal({
                 inputRef.current?.focus();
               }}
               aria-label={dict.termList.clearSearch}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#78716C] transition-all duration-150 hover:bg-[#EFE8D8] hover:text-[#1C1917] active:scale-[0.94] dark:text-[#9CA3AF] dark:hover:bg-[#232833] dark:hover:text-[#F5F3EF]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#78716C] hover:bg-[#F7F4ED] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:bg-[#212631] dark:hover:text-[#F5F3EF]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -158,7 +153,7 @@ export function GlobalSearchModal({
             type="button"
             onClick={onClose}
             aria-label={dict.pwa.close}
-            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1 rounded-xl border border-[#E6DEC8] bg-[#F7F3EA]/90 px-2.5 py-1 text-xs font-medium text-[#57534E] transition-all duration-150 hover:border-[#D4AF37]/60 hover:text-[#1C1917] active:scale-[0.96] dark:border-amber-500/20 dark:bg-[#101318]/85 dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF] sm:min-h-[34px] sm:min-w-0 sm:rounded-lg"
+            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-2.5 py-1 text-xs font-medium text-[#57534E] hover:text-[#1C1917] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF] sm:min-h-[34px] sm:min-w-0"
           >
             <span className="hidden sm:inline">{dict.searchModal.escClose}</span>
             <X className="h-4 w-4 sm:hidden" aria-hidden="true" />
@@ -184,7 +179,7 @@ export function GlobalSearchModal({
                       setQuery(sample);
                       inputRef.current?.focus();
                     }}
-                    className="rounded-lg border border-[#E6DEC8] bg-[#F7F3EA] px-3 py-1.5 text-xs font-medium text-[#57534E] transition-colors hover:border-[#9A6B1E]/55 hover:bg-[#FBF4E2] hover:text-[#1C1917] dark:border-amber-500/15 dark:bg-[#101318] dark:text-[#D6D3CD] dark:hover:border-amber-400/40 dark:hover:bg-[#1C2029]"
+                    className="rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-3 py-1.5 text-xs font-medium text-[#57534E] hover:border-[#9A6B1E]/55 hover:text-[#1C1917] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45"
                   >
                     {sample}
                   </button>
@@ -213,7 +208,7 @@ export function GlobalSearchModal({
                 return (
                   <div
                     key={term.id}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-transparent bg-[#F7F3EA]/70 px-3 py-2.5 transition-colors hover:border-[#D8C59B] hover:bg-[#FBF4E2]/70 dark:bg-[#101318]/80 dark:hover:border-amber-500/25 dark:hover:bg-[#1A1F28]"
+                    className="flex items-center justify-between gap-2.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-3 py-2.5 dark:border-[#262B36] dark:bg-[#0D0F12]"
                   >
                     <button
                       type="button"
@@ -221,7 +216,7 @@ export function GlobalSearchModal({
                       className="min-w-0 flex-1 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37]"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex shrink-0 items-center rounded-md bg-[#EFE8D8] px-1.5 py-0.5 text-[11px] font-bold text-[#7F1D1D] dark:bg-[#1E222B] dark:text-[#D4AF37]">
+                        <span className="inline-flex shrink-0 items-center rounded bg-[#FFFFFF] px-1.5 py-0.5 text-[11px] font-bold text-[#7F1D1D] dark:bg-[#161920] dark:text-[#D4AF37]">
                           {getLocalizedSheetShortLabel(term.sheet, lang)}
                         </span>
                         <span
@@ -257,10 +252,10 @@ export function GlobalSearchModal({
                         type="button"
                         onClick={() => handleSpeakTerm(term)}
                         aria-label={`Pronounce ${term.english}`}
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
                           isSpeaking
-                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/20 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/25'
-                            : 'border-[#E6DEC8] bg-[#FFFDF9] text-[#9A6B1E] hover:border-[#9A6B1E]/60 hover:bg-[#FBF4E2] dark:border-amber-500/20 dark:bg-[#15181E] dark:text-[#D4AF37] dark:hover:border-amber-400/45 dark:hover:bg-[#1C2029]'
+                            ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                            : 'border-[#E5DEC9] bg-[#FFFFFF] text-[#9A6B1E] hover:border-[#9A6B1E]/60 dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D4AF37] dark:hover:border-[#D4AF37]/50'
                         }`}
                       >
                         {isSpeaking ? (
@@ -275,7 +270,7 @@ export function GlobalSearchModal({
                         onClick={() => handleJumpToTerm(term.id)}
                         aria-label={`${dict.searchModal.openCard}: ${term.english}`}
                         title={dict.searchModal.openCard}
-                        className="hidden h-10 w-10 items-center justify-center rounded-lg border border-[#E6DEC8] bg-[#FFFDF9] text-[#57534E] transition-colors hover:border-[#D4AF37]/60 hover:text-[#1C1917] dark:border-amber-500/15 dark:bg-[#15181E] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF] sm:inline-flex"
+                        className="hidden h-10 w-10 items-center justify-center rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] text-[#57534E] hover:border-[#9A6B1E]/60 hover:text-[#1C1917] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF] sm:inline-flex"
                       >
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </button>

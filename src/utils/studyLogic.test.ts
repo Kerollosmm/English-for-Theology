@@ -14,6 +14,8 @@ import {
   computeSwipeDragTilt,
   computePerSheetMastery,
   computeRingStrokeMetrics,
+  TERM_INDEX_BATCH_SIZE,
+  sliceTermBatch,
 } from './studyLogic';
 import { getDictionary } from './i18n';
 import {
@@ -186,14 +188,18 @@ test('classifyHorizontalSwipe distinguishes LTR/RTL swipes and ignores vertical 
   // LTR: swipe left (negative dx) -> next, swipe right (positive dx) -> prev
   assert.equal(classifyHorizontalSwipe(-80, 10, false), 'next');
   assert.equal(classifyHorizontalSwipe(80, -12, false), 'prev');
+  assert.equal(classifyHorizontalSwipe(-51, 25, false), 'next');
+  assert.equal(classifyHorizontalSwipe(71, 35, false), 'prev');
 
   // RTL: swipe right (positive dx) -> next, swipe left (negative dx) -> prev
   assert.equal(classifyHorizontalSwipe(80, 10, true), 'next');
   assert.equal(classifyHorizontalSwipe(-80, -10, true), 'prev');
 
-  // Below threshold or vertical scroll -> null
+  // Below/at 50px threshold or vertical/diagonal scroll (|dx| <= |dy| * 2) -> null
   assert.equal(classifyHorizontalSwipe(30, 5, false), null);
-  assert.equal(classifyHorizontalSwipe(-47, 0, false), null);
+  assert.equal(classifyHorizontalSwipe(-50, 0, false), null);
+  assert.equal(classifyHorizontalSwipe(-51, 26, false), null);
+  assert.equal(classifyHorizontalSwipe(70, 35, false), null);
   assert.equal(classifyHorizontalSwipe(-70, 95, false), null);
   assert.equal(classifyHorizontalSwipe(60, 60, false), null);
 });
@@ -269,5 +275,22 @@ test('computeRingStrokeMetrics calculates SVG circumference and clamps percentag
   assert.equal(computeRingStrokeMetrics(140, 15).clampedPct, 100);
 });
 
+test('sliceTermBatch limits DOM rendering to lightweight 40-item batches', () => {
+  assert.equal(TERM_INDEX_BATCH_SIZE, 40);
+  const first = sliceTermBatch(TERMINOLOGY_DATA, 40);
+  assert.equal(first.batch.length, 40);
+  assert.equal(first.shownCount, 40);
+  assert.equal(first.remainingCount, TERMINOLOGY_DATA.length - 40);
+  assert.equal(first.nextBatchSize, 40);
+  assert.equal(first.hasMore, true);
 
+  const nearEnd = sliceTermBatch(TERMINOLOGY_DATA, TERMINOLOGY_DATA.length - 12);
+  assert.equal(nearEnd.remainingCount, 12);
+  assert.equal(nearEnd.nextBatchSize, 12);
+  assert.equal(nearEnd.hasMore, true);
 
+  const allShown = sliceTermBatch(TERMINOLOGY_DATA, TERMINOLOGY_DATA.length + 20);
+  assert.equal(allShown.batch.length, TERMINOLOGY_DATA.length);
+  assert.equal(allShown.remainingCount, 0);
+  assert.equal(allShown.hasMore, false);
+});

@@ -159,6 +159,8 @@ export interface UiDictionary {
     viewExample: string;
     hideExample: string;
     phoneticLabel: string;
+    loadMore: (nextCount: number, remaining: number) => string;
+    showingBatchOf: (shown: number, matched: number, total: number) => string;
   };
   quiz: {
     title: string;
@@ -386,6 +388,11 @@ const EN_DICT: UiDictionary = {
     viewExample: 'Example',
     hideExample: 'Hide example',
     phoneticLabel: 'Pronunciation Guide',
+    loadMore: (nextCount, remaining) => `Load ${nextCount} More (${remaining} remaining)`,
+    showingBatchOf: (shown, matched, total) =>
+      shown < matched
+        ? `Showing ${shown} of ${matched} matching terms (${total} in sheet)`
+        : `Showing ${matched} of ${total} terms`,
   },
   quiz: {
     title: 'Quick Quiz',
@@ -616,6 +623,11 @@ const AR_DICT: UiDictionary = {
     viewExample: 'مثال',
     hideExample: 'إخفاء المثال',
     phoneticLabel: 'دليل النطق',
+    loadMore: (nextCount, remaining) => `عرض ${nextCount} مصطلحاً إضافياً (متبقي ${remaining})`,
+    showingBatchOf: (shown, matched, total) =>
+      shown < matched
+        ? `عرض ${shown} من أصل ${matched} نتيجة (${total} في الشيت)`
+        : `عرض ${matched} من أصل ${total} مصطلح`,
   },
   quiz: {
     title: 'اختبار سريع',

@@ -273,18 +273,8 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F7F3EA] text-[#1C1917] transition-colors duration-200 dark:bg-[#0D0F12] dark:text-[#F5F3EF]">
-      {/* Ambient Drifting Radial Background Glow Orbs (for authentic glassmorphism refraction) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div className="animate-ambient-orb-a absolute -top-24 -start-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,rgba(180,83,9,0.06)_50%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,rgba(154,107,30,0.05)_50%,transparent_72%)] sm:h-[480px] sm:w-[480px]" />
-        <div className="animate-ambient-orb-b absolute -bottom-28 -end-20 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(180,120,40,0.16)_0%,rgba(127,29,29,0.05)_52%,transparent_72%)] blur-3xl dark:bg-[radial-gradient(circle,rgba(146,84,22,0.14)_0%,rgba(212,175,55,0.05)_48%,transparent_72%)] sm:h-[520px] sm:w-[520px]" />
-      </div>
-
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <Header
+    <div className="flex min-h-screen flex-col bg-[#F7F4ED] text-[#1C1917] dark:bg-[#0D0F12] dark:text-[#F5F3EF]">
+      <Header
           activeMode={activeMode}
           onModeChange={handleModeChange}
           isDark={isDark}
@@ -326,8 +316,7 @@ export default function App() {
       />
 
       <main className="flex-1">
-        <div key={`${activeMode}-${sheetFilter}`} className="animate-view-enter">
-          {activeMode === 'flashcards' && (
+        {activeMode === 'flashcards' && (
             <FlashcardView
               terms={activeSheetTerms}
               masteredIds={masteredIds}
@@ -389,10 +378,9 @@ export default function App() {
               dict={dict}
             />
           )}
-        </div>
       </main>
 
-      <footer className="border-t border-[#D8C59B]/55 bg-[#F7F3EA]/65 pb-32 pt-6 text-center text-xs text-[#78716C] backdrop-blur-md dark:border-amber-400/15 dark:bg-[#0D0F12]/65 dark:text-[#9CA3AF] md:py-5">
+      <footer className="border-t border-[#E5DEC9] bg-[#F7F4ED] pb-24 pt-5 text-center text-xs text-[#78716C] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF] md:py-5">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
           <PWAInstallButton dict={dict} />
           <div>{dict.footer(TERMINOLOGY_DATA.length)}</div>
@@ -420,7 +408,6 @@ export default function App() {
         lang={uiLang}
         dict={dict}
       />
-      </div>
     </div>
   );
 }

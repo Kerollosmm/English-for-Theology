@@ -48,7 +48,7 @@ export function Header({
   ];
 
   return (
-    <header className="pt-safe sticky top-0 z-30 border-b border-[#D8C59B]/65 bg-[#F7F3EA]/78 backdrop-blur-xl transition-colors duration-200 dark:border-amber-400/20 dark:bg-[#0D0F12]/78">
+    <header className="pt-safe sticky top-0 z-30 border-b border-[#E5DEC9] bg-[#F7F4ED] dark:border-[#262B36] dark:bg-[#0D0F12]">
       <div className="mx-auto max-w-6xl px-3 sm:px-6">
         <div className="flex h-14 items-center justify-between gap-2 md:h-auto md:gap-6 md:py-3.5">
           {/* Zone 1: Custom SVG Brand Emblem + Compact Single-line Wordmark */}
@@ -56,13 +56,13 @@ export function Header({
             type="button"
             dir="ltr"
             onClick={() => onModeChange('flashcards')}
-            className="group inline-flex min-h-[40px] min-w-0 shrink items-center gap-2 whitespace-nowrap rounded-lg text-left transition-transform duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:gap-2.5"
+            className="inline-flex min-h-[40px] min-w-0 shrink items-center gap-2 whitespace-nowrap rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:gap-2.5"
           >
-            <BrandLogo className="h-7 w-7 shrink-0 shadow-xs transition-transform duration-200 group-hover:scale-[1.04] sm:h-9 sm:w-9" />
-            <span className="font-display truncate text-[15px] font-semibold tracking-tight text-[#1C1917] transition-colors duration-200 group-hover:text-[#9A6B1E] dark:text-[#F5F3EF] dark:group-hover:text-[#D4AF37] sm:hidden">
+            <BrandLogo className="h-7 w-7 shrink-0 sm:h-9 sm:w-9" />
+            <span className="font-display truncate text-[15px] font-semibold tracking-tight text-[#1C1917] hover:text-[#9A6B1E] dark:text-[#F5F3EF] dark:hover:text-[#D4AF37] sm:hidden">
               Theology
             </span>
-            <span className="font-display hidden text-lg font-semibold tracking-tight text-[#1C1917] transition-colors duration-200 group-hover:text-[#9A6B1E] dark:text-[#F5F3EF] dark:group-hover:text-[#D4AF37] sm:inline lg:text-xl">
+            <span className="font-display hidden text-lg font-semibold tracking-tight text-[#1C1917] hover:text-[#9A6B1E] dark:text-[#F5F3EF] dark:hover:text-[#D4AF37] sm:inline lg:text-xl">
               English for Theology
             </span>
           </button>
@@ -80,7 +80,7 @@ export function Header({
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => onModeChange(item.id)}
-                  className={`relative shrink-0 whitespace-nowrap py-1.5 text-sm font-medium transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
+                  className={`relative shrink-0 whitespace-nowrap py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
                     isActive
                       ? 'text-[#9A6B1E] dark:text-[#D4AF37]'
                       : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]'
@@ -90,7 +90,7 @@ export function Header({
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 -bottom-[15px] h-0.5 rounded-full bg-[#9A6B1E] dark:bg-[#D4AF37]"
+                      className="absolute inset-x-0 -bottom-[15px] h-0.5 bg-[#9A6B1E] dark:bg-[#D4AF37]"
                     />
                   )}
                 </button>
@@ -120,13 +120,13 @@ export function Header({
               aria-label={dict.nav.quickSearchAria}
               title={dict.nav.quickSearchAria}
               data-global-search-trigger="true"
-              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-2.5 py-1.5 text-xs font-medium text-[#57534E] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] hover:text-[#1C1917] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029] dark:hover:text-[#F5F3EF] dark:focus-visible:outline-[#D4AF37] sm:rounded-lg lg:px-3"
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#57534E] hover:border-[#9A6B1E]/50 hover:text-[#1C1917] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/50 dark:hover:text-[#F5F3EF] dark:focus-visible:outline-[#D4AF37] lg:px-3"
             >
               <Search className="h-4 w-4 text-[#9A6B1E] dark:text-[#D4AF37]" aria-hidden="true" />
               <span className="hidden lg:inline">{dict.nav.quickSearch}</span>
               <kbd
                 dir="ltr"
-                className="hidden rounded border border-[#E6DEC8] bg-[#F7F3EA] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#78716C] dark:border-amber-500/20 dark:bg-[#0D0F12] dark:text-[#9CA3AF] lg:inline-block"
+                className="hidden rounded border border-[#E5DEC9] bg-[#F7F4ED] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#78716C] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF] lg:inline-block"
               >
                 Ctrl K
               </kbd>
@@ -137,7 +137,7 @@ export function Header({
               onClick={onToggleLang}
               aria-label={dict.nav.switchLanguageAria}
               dir="ltr"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-2 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029] dark:focus-visible:outline-[#D4AF37] sm:rounded-lg sm:px-3"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-2 py-1.5 text-xs font-medium hover:border-[#9A6B1E]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-[#262B36] dark:bg-[#161920] dark:hover:border-[#D4AF37]/50 dark:focus-visible:outline-[#D4AF37] sm:px-3"
             >
               <span
                 className={
@@ -148,7 +148,7 @@ export function Header({
               >
                 EN
               </span>
-              <span aria-hidden="true" className="text-[#D8CCB0] dark:text-amber-500/25">
+              <span aria-hidden="true" className="text-[#D8CCB0] dark:text-[#353B48]">
                 |
               </span>
               <span
@@ -166,7 +166,7 @@ export function Header({
               type="button"
               onClick={onToggleTheme}
               aria-label={isDark ? dict.nav.switchToLight : dict.nav.switchToDark}
-              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-2.5 py-1.5 text-xs font-medium text-[#1C1917] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029] dark:focus-visible:outline-[#D4AF37] sm:gap-2 sm:rounded-lg sm:px-3.5 sm:py-2"
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#1C1917] hover:border-[#9A6B1E]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]/50 dark:focus-visible:outline-[#D4AF37] sm:gap-2 sm:px-3.5 sm:py-2"
             >
               {isDark ? (
                 <>

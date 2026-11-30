@@ -174,20 +174,21 @@ export function formatCardIndex(index: number, total: number): string {
 }
 
 /**
- * Classifies a horizontal touch drag on a flashcard as 'next', 'prev', or null.
- * Rejects mostly-vertical scroll gestures (|dx| must exceed |dy| * 1.2) and small taps.
- * Respects RTL reading order when isRtl is true.
+ * Classifies a horizontal touch swipe on a flashcard as 'next', 'prev', or null.
+ * Only triggers when |dx| strictly exceeds 50px AND |dx| > |dy| * 2 so vertical
+ * mobile scrolling is never intercepted. Respects LTR/RTL reading order.
  */
 export function classifyHorizontalSwipe(
   dx: number,
   dy: number,
   isRtl = false,
-  thresholdPx = 48
+  thresholdPx = 50,
+  verticalRatio = 2
 ): 'next' | 'prev' | null {
   const absX = Math.abs(dx);
   const absY = Math.abs(dy);
-  if (absX < thresholdPx) return null;
-  if (absX <= absY * 1.2) return null;
+  if (absX <= thresholdPx) return null;
+  if (absX <= absY * verticalRatio) return null;
   const swipedLeft = dx < 0;
   if (isRtl) {
     return swipedLeft ? 'prev' : 'next';
@@ -282,3 +283,31 @@ export function computeRingStrokeMetrics(
   return { circumference, strokeDashoffset, clampedPct };
 }
 
+export const TERM_INDEX_BATCH_SIZE = 40;
+
+/**
+ * Slices a term array into a lightweight progressive batch so mobile browsers
+ * render only a bounded number of DOM nodes at once.
+ */
+export function sliceTermBatch<T>(
+  items: readonly T[],
+  visibleCount: number,
+  batchSize = TERM_INDEX_BATCH_SIZE
+): {
+  batch: T[];
+  shownCount: number;
+  remainingCount: number;
+  nextBatchSize: number;
+  hasMore: boolean;
+} {
+  const safeLimit = Math.max(1, Math.floor(visibleCount));
+  const batch = items.slice(0, safeLimit);
+  const remainingCount = Math.max(0, items.length - batch.length);
+  return {
+    batch,
+    shownCount: batch.length,
+    remainingCount,
+    nextBatchSize: Math.min(batchSize, remainingCount),
+    hasMore: remainingCount > 0,
+  };
+}

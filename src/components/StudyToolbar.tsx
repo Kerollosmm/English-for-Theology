@@ -76,15 +76,15 @@ export function StudyToolbar({
   return (
     <section
       aria-label={dict.toolbar.regionAria}
-      className="border-b border-[#D8C59B]/60 bg-[#FFFDF9]/72 backdrop-blur-xl transition-colors duration-200 dark:border-amber-400/15 dark:bg-[#12151B]/72"
+      className="border-b border-[#E5DEC9] bg-[#FFFFFF] dark:border-[#262B36] dark:bg-[#161920]"
     >
       <div className="mx-auto max-w-6xl space-y-2 px-3 py-2.5 sm:space-y-2.5 sm:px-6 sm:py-3">
-        {/* Row 1: Horizontally Scrollable Snap-X Sheet Pills + Compact Audio Controls */}
+        {/* Row 1: Horizontally Scrollable Sheet Pills + Compact Audio Controls */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
           <div
             role="tablist"
             aria-label={dict.toolbar.sheetFilterAria}
-            className="no-scrollbar flex min-w-0 snap-x snap-mandatory flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-[#D8C59B]/70 bg-[#EFE8D8]/75 p-1 backdrop-blur-md dark:border-amber-400/20 dark:bg-[#0D0F12]/75 sm:gap-0.5 sm:rounded-lg"
+            className="no-scrollbar flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-1 dark:border-[#262B36] dark:bg-[#0D0F12] sm:gap-0.5"
           >
             {sheetList.map((sheet) => {
               const active = sheetFilter === sheet.id;
@@ -110,10 +110,10 @@ export function StudyToolbar({
                   title={`${fullLbl} — ${topicLbl} (${sheet.count} ${dict.toolbar.termsWord})`}
                   data-sheet-pill={sheet.id}
                   onClick={() => onSheetFilterChange(sheet.id)}
-                  className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-8 sm:rounded-md sm:px-2.5 sm:py-1 ${
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-8 sm:px-2.5 sm:py-1 ${
                     active
-                      ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/40 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/30'
-                      : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]'
+                      ? 'border border-[#9A6B1E]/40 bg-[#FFFFFF] text-[#1C1917] dark:border-[#D4AF37]/45 dark:bg-[#161920] dark:text-[#F5F3EF]'
+                      : 'border border-transparent text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]'
                   }`}
                 >
                   <span>{shortLbl}</span>
@@ -147,7 +147,7 @@ export function StudyToolbar({
                 id="voice-accent-select"
                 value={selectValue}
                 onChange={(e) => handleVoiceSelectChange(e.target.value)}
-                className="min-h-[44px] w-full min-w-0 truncate rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-2.5 py-1.5 text-base font-medium text-[#1C1917] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:focus-visible:outline-[#D4AF37] sm:min-h-9 sm:w-auto sm:max-w-[205px] sm:rounded-lg sm:text-xs"
+                className="min-h-[44px] w-full min-w-0 truncate rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-2.5 py-1.5 text-base font-medium text-[#1C1917] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#F5F3EF] dark:focus-visible:outline-[#D4AF37] sm:min-h-9 sm:w-auto sm:max-w-[205px] sm:text-xs"
               >
                 <optgroup label={dict.toolbar.autoMaleAccent}>
                   <option value="accent:en-US">{dict.toolbar.maleEnglishUS}</option>
@@ -172,10 +172,10 @@ export function StudyToolbar({
               type="button"
               aria-pressed={repeatTwice}
               onClick={onToggleRepeat}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-9 sm:rounded-lg ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-9 ${
                 repeatTwice
-                  ? 'border-[#9A6B1E] bg-[#9A6B1E] text-[#FFFDF9] dark:border-[#D4AF37] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
-                  : 'border-[#D8C59B]/75 bg-[#FFFDF9]/80 text-[#57534E] hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] hover:text-[#1C1917] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
+                  ? 'border-[#9A6B1E] bg-[#9A6B1E] text-[#FFFFFF] dark:border-[#D4AF37] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
+                  : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] hover:border-[#9A6B1E]/50 hover:text-[#1C1917] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/50'
               }`}
             >
               <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
@@ -194,7 +194,7 @@ export function StudyToolbar({
                 activeInfo.customLabel
               )}
             </span>
-            <span aria-hidden="true" className="hidden text-[#C7B899] dark:text-amber-500/35 sm:inline">·</span>
+            <span aria-hidden="true" className="hidden text-[#C7B899] dark:text-[#353B48] sm:inline">·</span>
             <span className="hidden sm:inline">
               {getLocalizedSheetTopic(
                 activeInfo.sheetNumber,
@@ -203,7 +203,7 @@ export function StudyToolbar({
                 totalSheetCount
               )}
             </span>
-            <span aria-hidden="true" className="text-[#C7B899] dark:text-amber-500/35">·</span>
+            <span aria-hidden="true" className="text-[#C7B899] dark:text-[#353B48]">·</span>
             <span className="tabular-nums">
               {activeInfo.count} {dict.toolbar.termsWord}
             </span>

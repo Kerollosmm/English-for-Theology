@@ -75,7 +75,6 @@ export function WordBuilderGame({
   const [status, setStatus] = useState<'playing' | 'solved' | 'wrong'>('playing');
   const [earnedXp, setEarnedXp] = useState<number>(0);
   const [hintsUsed, setHintsUsed] = useState<number>(0);
-  const [shaking, setShaking] = useState(false);
   const [speakingRate, setSpeakingRate] = useState<1.0 | 0.7 | null>(null);
 
   const speakWord = useCallback(
@@ -103,7 +102,6 @@ export function WordBuilderGame({
       setStatus('playing');
       setEarnedXp(0);
       setHintsUsed(0);
-      setShaking(false);
     },
     [pickNextPuzzle]
   );
@@ -130,9 +128,7 @@ export function WordBuilderGame({
         setEarnedXp(xp);
       } else {
         setStatus('wrong');
-        setShaking(true);
         onWrongHit();
-        window.setTimeout(() => setShaking(false), 450);
       }
     },
     [onCorrectHit, onWrongHit]
@@ -218,7 +214,7 @@ export function WordBuilderGame({
 
   if (!puzzle) {
     return (
-      <div className="manuscript-folio rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-10 text-center text-sm text-[#57534E] backdrop-blur-xl dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#9CA3AF]">
+      <div className="rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-10 text-center text-sm text-[#57534E] dark:border-[#262B36] dark:bg-[#161920] dark:text-[#9CA3AF]">
         {t.emptyPool}
       </div>
     );
@@ -229,11 +225,7 @@ export function WordBuilderGame({
   const NextArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <article
-      className={`manuscript-folio overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-5 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:p-8 ${
-        shaking ? 'animate-sm-shake' : ''
-      }`}
-    >
+    <article className="overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-5 dark:border-[#262B36] dark:bg-[#161920] sm:p-8">
       {/* Top Info */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-[#57534E] dark:text-[#9CA3AF] sm:text-sm">
         <span>
@@ -271,9 +263,7 @@ export function WordBuilderGame({
           <button
             type="button"
             onClick={() => speakWord(puzzle.term, 1.0)}
-            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-10 sm:rounded-lg sm:px-4 sm:py-2 ${
-              speakingRate === 1.0 ? 'ring-2 ring-[#9A6B1E]/40 dark:ring-[#D4AF37]/50' : ''
-            }`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-10 sm:px-4"
           >
             {speakingRate === 1.0 ? (
               <AudioWaveform tone="contrast" size="md" />
@@ -286,10 +276,10 @@ export function WordBuilderGame({
           <button
             type="button"
             onClick={() => speakWord(puzzle.term, 0.7)}
-            className={`inline-flex min-h-[48px] items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.96] sm:min-h-10 sm:rounded-lg sm:px-3.5 sm:py-2 ${
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium sm:min-h-10 sm:px-3.5 ${
               speakingRate === 0.7
-                ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] ring-2 ring-[#9A6B1E]/25 dark:border-[#D4AF37] dark:bg-[#D4AF37]/18 dark:text-[#FDE68A] dark:ring-[#D4AF37]/30'
-                : 'border-[#D8C59B]/75 bg-[#F4EEE1]/75 text-[#44403C] hover:border-[#9A6B1E]/40 hover:bg-[#EFE8D8] dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]'
+                ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#FDE68A]'
+                : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#44403C] hover:border-[#9A6B1E]/55 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45'
             }`}
           >
             {speakingRate === 0.7 ? (
@@ -306,7 +296,7 @@ export function WordBuilderGame({
       <div
         dir="ltr"
         aria-label="Answer letter slots"
-        className="mt-7 flex flex-wrap items-center justify-center gap-2 rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/75 px-4 py-5 dark:border-[#D4AF37]/15 dark:bg-[#101318]"
+        className="mt-7 flex flex-wrap items-center justify-center gap-2 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-4 py-5 dark:border-[#262B36] dark:bg-[#0D0F12]"
       >
         {puzzle.slots.map((slot, idx) => {
           if (slot.kind === 'sep') {
@@ -340,14 +330,14 @@ export function WordBuilderGame({
                   ? `Remove letter ${pickedTile.char}`
                   : `Empty letter slot ${slot.letterIndex + 1}`
               }
-              className={`flex min-h-[48px] min-w-[40px] items-center justify-center rounded-lg border-2 font-mono text-lg font-bold transition-all duration-150 active:scale-[0.94] sm:h-12 sm:w-10 ${
+              className={`flex min-h-[48px] min-w-[40px] items-center justify-center rounded-lg border-2 font-mono text-lg font-bold sm:h-12 sm:w-10 ${
                 status === 'solved'
                   ? 'border-[#059669] bg-[#ECFDF5] text-[#065F46] dark:border-[#34D399] dark:bg-[#064E3B]/40 dark:text-[#A7F3D0]'
                   : isWrongSlot
                     ? 'border-[#991B1B] bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171] dark:bg-[#7F1D1D]/40 dark:text-[#FECACA]'
                     : pickedTile
-                      ? 'border-[#9A6B1E] bg-[#FFFDF9] text-[#1C1917] shadow-xs hover:border-[#991B1B]/60 dark:border-[#D4AF37] dark:bg-[#15181E] dark:text-[#F5F3EF]'
-                      : 'border-dashed border-[#D6C7A3] bg-[#FFFDF9]/70 text-transparent dark:border-[#D4AF37]/25 dark:bg-[#15181E]/50'
+                      ? 'border-[#9A6B1E] bg-[#FFFFFF] text-[#1C1917] dark:border-[#D4AF37] dark:bg-[#161920] dark:text-[#F5F3EF]'
+                      : 'border-dashed border-[#D6C7A3] bg-[#FFFFFF] text-transparent dark:border-[#353B48] dark:bg-[#161920]'
               }`}
             >
               {pickedTile ? pickedTile.char : '_'}
@@ -363,7 +353,7 @@ export function WordBuilderGame({
             type="button"
             disabled={disabled}
             onClick={handleHint}
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#9A6B1E]/35 bg-[#FBF4E2] px-4 py-2 text-sm font-semibold text-[#7F1D1D] transition-all duration-150 hover:bg-[#F5E6C4] active:scale-[0.96] dark:border-[#D4AF37]/30 dark:bg-[#D4AF37]/15 dark:text-[#FBBF24] dark:hover:bg-[#D4AF37]/25 sm:min-h-9 sm:rounded-lg sm:px-3.5 sm:py-1.5 sm:text-xs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#9A6B1E]/45 bg-[#FBF4E2] px-4 py-2 text-sm font-semibold text-[#7F1D1D] dark:border-[#D4AF37]/45 dark:bg-[#232016] dark:text-[#FBBF24] sm:min-h-9 sm:px-3.5 sm:py-1.5 sm:text-xs"
           >
             <Lightbulb className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             <span>{t.builderHint}</span>
@@ -373,7 +363,7 @@ export function WordBuilderGame({
             type="button"
             disabled={pickedIds.length === 0 || disabled}
             onClick={handleBackspace}
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/85 px-4 py-2 text-sm font-medium text-[#44403C] transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] disabled:opacity-45 dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029] sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-4 py-2 text-sm font-medium text-[#44403C] disabled:opacity-45 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] sm:min-h-9 sm:px-3 sm:py-1.5 sm:text-xs"
           >
             <Delete className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             <span>{t.builderBackspace}</span>
@@ -386,7 +376,7 @@ export function WordBuilderGame({
               setPickedIds([]);
               setStatus('playing');
             }}
-            className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/85 px-4 py-2 text-sm font-medium text-[#44403C] transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] disabled:opacity-45 dark:border-amber-400/20 dark:bg-[#101318]/80 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029] sm:min-h-9 sm:rounded-lg sm:px-3 sm:py-1.5 sm:text-xs"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] px-4 py-2 text-sm font-medium text-[#44403C] disabled:opacity-45 dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#D6D3CD] sm:min-h-9 sm:px-3 sm:py-1.5 sm:text-xs"
           >
             <RotateCcw className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
             <span>{t.builderClear}</span>
@@ -394,7 +384,7 @@ export function WordBuilderGame({
         </div>
       )}
 
-      {/* Tactile Scrambled Letter Tiles (Strictly LTR) */}
+      {/* Scrambled Letter Tiles (Strictly LTR) */}
       <div
         dir="ltr"
         aria-label="Scrambled letter tiles"
@@ -409,10 +399,10 @@ export function WordBuilderGame({
               disabled={isUsed || status === 'solved' || disabled}
               onClick={() => handlePickTile(tile.id)}
               aria-label={`Letter tile ${tile.char}`}
-              className={`flex min-h-[48px] min-w-[46px] items-center justify-center rounded-xl border font-mono text-lg font-bold transition-all duration-150 sm:h-12 sm:w-11 ${
+              className={`flex min-h-[48px] min-w-[46px] items-center justify-center rounded-lg border font-mono text-lg font-bold sm:h-12 sm:w-11 ${
                 isUsed
-                  ? 'scale-95 border-[#E6DEC8]/50 bg-[#EFE8D8]/60 text-transparent dark:border-[#D4AF37]/10 dark:bg-[#101318]/50'
-                  : 'border-[#D6C7A3] bg-[#FFFDF9]/90 text-[#1C1917] shadow-xs hover:-translate-y-0.5 hover:border-[#9A6B1E] hover:bg-[#FBF4E2] active:scale-[0.92] dark:border-amber-400/25 dark:bg-[#1C2029]/90 dark:text-[#F5F3EF] dark:hover:border-[#D4AF37] dark:hover:bg-[#252A36]'
+                  ? 'border-[#E5DEC9] bg-[#F7F4ED] text-transparent dark:border-[#262B36] dark:bg-[#0D0F12]'
+                  : 'border-[#D6C7A3] bg-[#FFFFFF] text-[#1C1917] hover:border-[#9A6B1E] dark:border-[#353B48] dark:bg-[#1E232D] dark:text-[#F5F3EF] dark:hover:border-[#D4AF37]'
               }`}
             >
               {tile.char}
@@ -425,7 +415,7 @@ export function WordBuilderGame({
       {status === 'wrong' && !disabled && (
         <div
           aria-live="polite"
-          className="mt-5 flex items-center justify-center gap-2 rounded-xl border border-[#991B1B]/30 bg-[#FDF2F2] px-4 py-3 text-xs font-medium text-[#7F1D1D] dark:border-[#F87171]/30 dark:bg-[#7F1D1D]/25 dark:text-[#FECACA] sm:text-sm"
+          className="mt-5 flex items-center justify-center gap-2 rounded-lg border border-[#991B1B]/35 bg-[#FDF2F2] px-4 py-3 text-xs font-medium text-[#7F1D1D] dark:border-[#F87171]/35 dark:bg-[#7F1D1D]/25 dark:text-[#FECACA] sm:text-sm"
         >
           <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{t.builderWrongCheck}</span>
@@ -435,12 +425,12 @@ export function WordBuilderGame({
       {status === 'solved' && !disabled && (
         <div
           aria-live="polite"
-          className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E6DEC8] pt-5 dark:border-[#D4AF37]/15 sm:flex-row"
+          className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-[#E5DEC9] pt-5 dark:border-[#262B36] sm:flex-row"
         >
           <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-[#065F46] dark:text-[#A7F3D0]">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669] dark:text-[#34D399]" aria-hidden="true" />
             <span>{t.builderSolved(earnedXp)}</span>
-            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/40">
+            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#353B48]">
               ·
             </span>
             <span dir="ltr" className="font-display font-semibold text-[#1C1917] dark:text-[#F5F3EF]">
@@ -451,7 +441,7 @@ export function WordBuilderGame({
           <button
             type="button"
             onClick={() => advancePuzzle(false)}
-            className="cta-gold-shimmer inline-flex min-h-[48px] w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:w-auto sm:rounded-lg"
+            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#9A6B1E] px-5 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] sm:min-h-11 sm:w-auto"
           >
             <span>{t.builderNextWord}</span>
             <NextArrow className="h-4 w-4" aria-hidden="true" />

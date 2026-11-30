@@ -97,7 +97,6 @@ export function SmartMemorizeView({
   const [activeGame, setActiveGame] = useState<MiniGameId>('sniper');
   const [sessionPhase, setSessionPhase] = useState<SessionPhase>('ready');
   const [hearts, setHearts] = useState<number>(MAX_HEARTS);
-  const [heartsShake, setHeartsShake] = useState(false);
   const [totalXp, setTotalXp] = useState<number>(readSavedXp);
 
   // Per-run session stats
@@ -235,8 +234,6 @@ export function SmartMemorizeView({
       }
       return next;
     });
-    setHeartsShake(true);
-    window.setTimeout(() => setHeartsShake(false), 450);
   }, []);
 
   const handleBlitzPairMatch = useCallback(
@@ -322,7 +319,7 @@ export function SmartMemorizeView({
             type="button"
             aria-pressed={!sfxMuted}
             onClick={onToggleSfxMuted}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-3 py-1.5 text-xs font-medium text-[#44403C] backdrop-blur-md transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#44403C] hover:border-[#9A6B1E]/50 dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/50"
           >
             {sfxMuted ? (
               <VolumeX className="h-3.5 w-3.5 text-[#78716C] dark:text-[#9CA3AF]" aria-hidden="true" />
@@ -336,7 +333,7 @@ export function SmartMemorizeView({
             <button
               type="button"
               onClick={handleReturnToReady}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-3 py-1.5 text-xs font-medium text-[#44403C] backdrop-blur-md transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5DEC9] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#44403C] hover:border-[#9A6B1E]/50 dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/50"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.newSession}</span>
@@ -348,7 +345,7 @@ export function SmartMemorizeView({
       {/* Arcade Game HUD Strip: 3 Hearts, Level & XP Bar, Combo Streak */}
       <section
         aria-label="Game status HUD"
-        className="manuscript-folio mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-4 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 md:grid-cols-3 md:items-center"
+        className="mb-5 grid grid-cols-1 gap-3 rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-4 dark:border-[#262B36] dark:bg-[#161920] md:grid-cols-3 md:items-center"
       >
         {/* Hearts / Lives */}
         <div className="flex items-center justify-between md:justify-start md:gap-3">
@@ -357,16 +354,14 @@ export function SmartMemorizeView({
           </span>
           <div
             aria-label={`${hearts} of ${MAX_HEARTS} hearts remaining`}
-            className={`inline-flex items-center gap-1.5 ${
-              heartsShake ? 'animate-sm-shake' : ''
-            }`}
+            className="inline-flex items-center gap-1.5"
           >
             {Array.from({ length: MAX_HEARTS }).map((_, idx) => {
               const filled = idx < hearts;
               return (
                 <Heart
                   key={idx}
-                  className={`h-5 w-5 transition-all ${
+                  className={`h-5 w-5 ${
                     filled
                       ? 'fill-[#991B1B] text-[#991B1B] dark:fill-[#F87171] dark:text-[#F87171]'
                       : 'text-[#DDD4BE] dark:text-[#2A303C]'
@@ -394,10 +389,10 @@ export function SmartMemorizeView({
             aria-valuenow={levelInfo.progressPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-[#EFE8D8] dark:bg-[#1C2029]"
+            className="h-2 w-full overflow-hidden rounded-full bg-[#EFE8D8] dark:bg-[#262B36]"
           >
             <div
-              className="h-full rounded-full bg-[#9A6B1E] transition-[width] duration-300 dark:bg-[#D4AF37]"
+              className="h-full rounded-full bg-[#9A6B1E] dark:bg-[#D4AF37]"
               style={{ width: `${levelInfo.progressPct}%` }}
             />
           </div>
@@ -409,10 +404,10 @@ export function SmartMemorizeView({
             {t.streakLabel(streak)}
           </span>
           <span
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums ${
               comboMultiplier >= 2
-                ? 'border-[#9A6B1E]/40 bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37]/40 dark:bg-[#D4AF37]/15 dark:text-[#FBBF24]'
-                : 'border-[#E6DEC8] bg-[#F4EEE1] text-[#57534E] dark:border-[#D4AF37]/15 dark:bg-[#101318] dark:text-[#9CA3AF]'
+                ? 'border-[#9A6B1E]/50 bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37]/50 dark:bg-[#232016] dark:text-[#FBBF24]'
+                : 'border-[#E5DEC9] bg-[#F7F4ED] text-[#57534E] dark:border-[#262B36] dark:bg-[#0D0F12] dark:text-[#9CA3AF]'
             }`}
           >
             <Flame
@@ -444,17 +439,17 @@ export function SmartMemorizeView({
               role="tab"
               aria-selected={active}
               onClick={() => handleSwitchGame(game.id)}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-start backdrop-blur-md transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
                 active
-                  ? 'border-[#9A6B1E] bg-[#FBF4E2]/85 text-[#1C1917] shadow-xs dark:border-[#D4AF37]/60 dark:bg-[#D4AF37]/14 dark:text-[#F5F3EF]'
-                  : 'border-[#D8C59B]/70 bg-[#FFFDF9]/80 text-[#44403C] hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1]/75 dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/30 dark:hover:bg-[#1C2029]'
+                  ? 'border-[#9A6B1E] bg-[#FBF4E2] text-[#1C1917] dark:border-[#D4AF37] dark:bg-[#232016] dark:text-[#F5F3EF]'
+                  : 'border-[#E5DEC9] bg-[#FFFFFF] text-[#44403C] hover:border-[#9A6B1E]/50 dark:border-[#262B36] dark:bg-[#161920] dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/45'
               }`}
             >
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                   active
-                    ? 'bg-[#9A6B1E] text-[#FFFDF9] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
-                    : 'bg-[#F4EEE1] text-[#57534E] dark:bg-[#101318] dark:text-[#9CA3AF]'
+                    ? 'bg-[#9A6B1E] text-[#FFFFFF] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
+                    : 'bg-[#F7F4ED] text-[#57534E] dark:bg-[#0D0F12] dark:text-[#9CA3AF]'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -476,27 +471,9 @@ export function SmartMemorizeView({
       {sessionPhase === 'ready' ? (
         <section
           aria-label="Pre-game ready screen"
-          className="manuscript-folio relative overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-6 py-10 text-center backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:px-10 sm:py-12"
+          className="relative overflow-hidden rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] px-6 py-10 text-center dark:border-[#262B36] dark:bg-[#161920] sm:px-10 sm:py-12"
         >
-          {/* Delicate manuscript corner filigree accents */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 h-3 w-3 border-t border-l border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-3 right-3 h-3 w-3 border-t border-r border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
-          />
-
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#9A6B1E]/25 bg-[#FBF4E2] text-[#9A6B1E] dark:border-[#D4AF37]/25 dark:bg-[#D4AF37]/12 dark:text-[#D4AF37]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[#9A6B1E]/35 bg-[#FBF4E2] text-[#9A6B1E] dark:border-[#D4AF37]/35 dark:bg-[#232016] dark:text-[#D4AF37]">
             <ActiveGameIcon className="h-7 w-7" aria-hidden="true" />
           </div>
 
@@ -518,7 +495,7 @@ export function SmartMemorizeView({
               )}{' '}
               ({pool.length} {dict.toolbar.termsWord})
             </span>
-            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/35">
+            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#353B48]">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -528,7 +505,7 @@ export function SmartMemorizeView({
               />
               <span>{t.readyLivesInfo}</span>
             </span>
-            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/35">
+            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#353B48]">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -550,7 +527,7 @@ export function SmartMemorizeView({
               type="button"
               disabled={pool.length === 0}
               onClick={handleStartGame}
-              className="cta-gold-shimmer inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[#9A6B1E] px-8 py-3 text-base font-semibold text-[#FFFDF9] shadow-xs transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] dark:focus-visible:outline-[#D4AF37]"
+              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg bg-[#9A6B1E] px-8 py-3 text-base font-semibold text-[#FFFFFF] hover:bg-[#825816] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] dark:focus-visible:outline-[#D4AF37]"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               <span>{t.startGame}</span>
@@ -560,9 +537,9 @@ export function SmartMemorizeView({
       ) : sessionPhase === 'gameover' ? (
         <section
           aria-label="Game Over summary"
-          className="manuscript-folio rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-7 text-center backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:p-10"
+          className="rounded-xl border border-[#E5DEC9] bg-[#FFFFFF] p-7 text-center dark:border-[#262B36] dark:bg-[#161920] sm:p-10"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7F1D1D]/20 bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171]/25 dark:bg-[#7F1D1D]/25 dark:text-[#F87171]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#7F1D1D]/25 bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171]/30 dark:bg-[#7F1D1D]/25 dark:text-[#F87171]">
             <Heart className="h-6 w-6" aria-hidden="true" />
           </div>
           <h2 className="font-display mt-4 text-2xl font-semibold text-[#1C1917] dark:text-[#F5F3EF] sm:text-3xl">
@@ -573,25 +550,25 @@ export function SmartMemorizeView({
           </p>
 
           <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+            <div className="rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-3.5 dark:border-[#262B36] dark:bg-[#0D0F12]">
               <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.scoreStat}</p>
               <p className="mt-1 tabular-nums text-xl font-bold text-[#1C1917] dark:text-[#F5F3EF]">
                 {sessionHits}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+            <div className="rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-3.5 dark:border-[#262B36] dark:bg-[#0D0F12]">
               <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.accuracyStat}</p>
               <p className="mt-1 tabular-nums text-xl font-bold text-[#1C1917] dark:text-[#F5F3EF]">
                 {sessionAccuracy}%
               </p>
             </div>
-            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+            <div className="rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-3.5 dark:border-[#262B36] dark:bg-[#0D0F12]">
               <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.xpEarnedStat}</p>
               <p className="mt-1 tabular-nums text-xl font-bold text-[#9A6B1E] dark:text-[#D4AF37]">
                 +{sessionXp}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+            <div className="rounded-lg border border-[#E5DEC9] bg-[#F7F4ED] p-3.5 dark:border-[#262B36] dark:bg-[#0D0F12]">
               <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.bestComboStat}</p>
               <p className="mt-1 tabular-nums text-xl font-bold text-[#7F1D1D] dark:text-[#FBBF24]">
                 {bestStreak}
@@ -602,7 +579,7 @@ export function SmartMemorizeView({
           <button
             type="button"
             onClick={handleStartGame}
-            className="cta-gold-shimmer mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9A6B1E] px-6 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A]"
+            className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#9A6B1E] px-6 py-2.5 text-sm font-semibold text-[#FFFFFF] hover:bg-[#825816] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>{t.playAgain}</span>
