@@ -1,6 +1,8 @@
-export type SheetNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 12;
+export type BuiltInSheetNumber = 1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 12;
 
-export type SheetFilter = 'all' | `sheet${SheetNumber}`;
+export type SheetNumber = number;
+
+export type SheetFilter = 'all' | `sheet${number}`;
 
 export interface TermEntry {
   id: string;
@@ -12,6 +14,8 @@ export interface TermEntry {
   phonetic: string;
   arabicPhonetic: string;
   spokenText: string;
+  exampleEn?: string;
+  exampleAr?: string;
 }
 
 export interface SheetInfo {
@@ -21,4 +25,6 @@ export interface SheetInfo {
   label: string;
   topic: string;
   count: number;
+  isCustom?: boolean;
+  customLabel?: string;
 }

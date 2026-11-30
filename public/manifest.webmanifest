@@ -7,8 +7,8 @@
   "scope": "/English-for-Theology/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#1E3A8A",
-  "background_color": "#F8F9FA",
+  "theme_color": "#15181E",
+  "background_color": "#0D0F12",
   "icons": [
     {
       "src": "pwa-192x192.png",

@@ -1,9 +1,21 @@
-import type { SheetFilter, SheetInfo, SheetNumber, TermEntry } from './terminologyTypes';
+import type {
+  BuiltInSheetNumber,
+  SheetFilter,
+  SheetInfo,
+  SheetNumber,
+  TermEntry,
+} from './terminologyTypes';
 import { SHEETS_1_TO_4 } from './sheets1to4';
 import { SHEETS_7_TO_10 } from './sheets7to10';
 import { SHEETS_11_TO_12 } from './sheets11to12';
 
-export type { SheetFilter, SheetInfo, SheetNumber, TermEntry } from './terminologyTypes';
+export type {
+  BuiltInSheetNumber,
+  SheetFilter,
+  SheetInfo,
+  SheetNumber,
+  TermEntry,
+} from './terminologyTypes';
 
 /**
  * 100% complete dataset across all 10 uploaded ST250 Terminology Sheets:
@@ -15,9 +27,9 @@ export const TERMINOLOGY_DATA: readonly TermEntry[] = [
   ...SHEETS_11_TO_12,
 ];
 
-export const SHEET_NUMBERS: readonly SheetNumber[] = [1, 2, 3, 4, 7, 8, 9, 10, 11, 12];
+export const SHEET_NUMBERS: readonly BuiltInSheetNumber[] = [1, 2, 3, 4, 7, 8, 9, 10, 11, 12];
 
-const SHEET_TOPICS: Record<SheetNumber, string> = {
+export const SHEET_TOPICS: Record<BuiltInSheetNumber, string> = {
   1: 'Trinity, Christ & Salvation',
   2: 'Liturgy, Sacraments & Nature',
   3: 'Incarnation, Grace & Redemption',
@@ -49,6 +61,10 @@ export const SHEET_LIST: readonly SheetInfo[] = [
   })),
 ];
 
-export function getSheetInfo(filter: SheetFilter): SheetInfo {
-  return SHEET_LIST.find((item) => item.id === filter) ?? SHEET_LIST[0];
+export function getSheetInfo(
+  filter: SheetFilter,
+  sheetList: readonly SheetInfo[] = SHEET_LIST
+): SheetInfo {
+  return sheetList.find((item) => item.id === filter) ?? sheetList[0];
 }
+

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { TERMINOLOGY_DATA } from './data/terminology';
+import { SHEET_LIST, TERMINOLOGY_DATA } from './data/terminology';
 import {
   computeMasteryStats,
   filterTermsBySheet,
@@ -24,6 +24,7 @@ import { FlashcardView } from './components/FlashcardView';
 import { TermListView } from './components/TermListView';
 import { QuizView } from './components/QuizView';
 import { SmartMemorizeView } from './components/SmartMemorizeView';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
 
 const STORAGE_KEYS = {
   theme: 'st250-theme',
@@ -112,8 +113,21 @@ export default function App() {
   const [repeatTwice, setRepeatTwice] = useState<boolean>(readSavedRepeat);
   const [sfxMuted, setSfxMuted] = useState<boolean>(readSavedSfxMuted);
   const [focusedTermId, setFocusedTermId] = useState<string | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   const dict = useMemo(() => getDictionary(uiLang), [uiLang]);
+
+  // Global Quick Search shortcut (Ctrl+K / Cmd+K) usable from any tab
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Sync dark mode class on <html>, mobile theme-color meta, and persist preference
   useEffect(() => {
@@ -125,7 +139,7 @@ export default function App() {
     }
     const themeMeta = document.getElementById('app-theme-color');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#0B0F17' : '#F8F9FA');
+      themeMeta.setAttribute('content', isDark ? '#0D0F12' : '#F7F3EA');
     }
     try {
       localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
@@ -241,29 +255,59 @@ export default function App() {
     setActiveMode(mode);
   }, []);
 
-  const handleInspectTerm = useCallback((termId: string) => {
-    speechEngine.cancel();
-    setFocusedTermId(termId);
-    setActiveMode('flashcards');
-  }, []);
+  const handleInspectTerm = useCallback(
+    (termId: string) => {
+      speechEngine.cancel();
+      // If active sheet filter excludes the chosen term, reset to All Sheets so it opens immediately
+      if (!activeSheetTerms.some((term) => term.id === termId)) {
+        setSheetFilter('all');
+      }
+      setFocusedTermId(termId);
+      setActiveMode('flashcards');
+    },
+    [activeSheetTerms]
+  );
 
   const handleClearInitialTerm = useCallback(() => {
     setFocusedTermId(null);
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F9FA] text-[#111827] transition-colors dark:bg-[#0B0F17] dark:text-[#F3F4F6]">
-      <Header
-        activeMode={activeMode}
-        onModeChange={handleModeChange}
-        isDark={isDark}
-        onToggleTheme={() => setIsDark((prev) => !prev)}
-        lang={uiLang}
-        onToggleLang={() => setUiLang((prev) => (prev === 'en' ? 'ar' : 'en'))}
-        dict={dict}
-      />
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[#F7F3EA] text-[#1C1917] transition-colors duration-200 dark:bg-[#0D0F12] dark:text-[#F5F3EF]">
+      {/* Ambient Drifting Radial Background Glow Orbs (for authentic glassmorphism refraction) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="animate-ambient-orb-a absolute -top-24 -start-24 h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.22)_0%,rgba(180,83,9,0.06)_50%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(212,175,55,0.12)_0%,rgba(154,107,30,0.05)_50%,transparent_72%)] sm:h-[480px] sm:w-[480px]" />
+        <div className="animate-ambient-orb-b absolute -bottom-28 -end-20 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(180,120,40,0.16)_0%,rgba(127,29,29,0.05)_52%,transparent_72%)] blur-3xl dark:bg-[radial-gradient(circle,rgba(146,84,22,0.14)_0%,rgba(212,175,55,0.05)_48%,transparent_72%)] sm:h-[520px] sm:w-[520px]" />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <Header
+          activeMode={activeMode}
+          onModeChange={handleModeChange}
+          isDark={isDark}
+          onToggleTheme={() => setIsDark((prev) => !prev)}
+          lang={uiLang}
+          onToggleLang={() => setUiLang((prev) => (prev === 'en' ? 'ar' : 'en'))}
+          onOpenSearch={() => setIsSearchOpen(true)}
+          allTerms={TERMINOLOGY_DATA}
+          sheetList={SHEET_LIST}
+          masteredIds={masteredIds}
+          activeMasteryPct={masteryStats.percentage}
+          sheetFilter={sheetFilter}
+          onSheetFilterChange={(next) => {
+            speechEngine.cancel();
+            setSheetFilter(next);
+          }}
+          dict={dict}
+        />
 
       <StudyToolbar
+        allTerms={TERMINOLOGY_DATA}
+        sheetList={SHEET_LIST}
+        masteredIds={masteredIds}
         sheetFilter={sheetFilter}
         onSheetFilterChange={(next) => {
           speechEngine.cancel();
@@ -282,69 +326,73 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {activeMode === 'flashcards' && (
-          <FlashcardView
-            terms={activeSheetTerms}
-            masteredIds={masteredIds}
-            onToggleMastered={handleToggleMastered}
-            accent={accent}
-            voiceURI={selectedVoiceURI}
-            repeatTwice={repeatTwice}
-            initialTermId={focusedTermId}
-            onClearInitialTerm={handleClearInitialTerm}
-            lang={uiLang}
-            dict={dict}
-          />
-        )}
+        <div key={`${activeMode}-${sheetFilter}`} className="animate-view-enter">
+          {activeMode === 'flashcards' && (
+            <FlashcardView
+              terms={activeSheetTerms}
+              masteredIds={masteredIds}
+              onToggleMastered={handleToggleMastered}
+              accent={accent}
+              voiceURI={selectedVoiceURI}
+              repeatTwice={repeatTwice}
+              onToggleRepeat={() => setRepeatTwice((prev) => !prev)}
+              initialTermId={focusedTermId}
+              onClearInitialTerm={handleClearInitialTerm}
+              lang={uiLang}
+              dict={dict}
+            />
+          )}
 
-        {activeMode === 'list' && (
-          <TermListView
-            allTerms={TERMINOLOGY_DATA}
-            sheetFilter={sheetFilter}
-            masteredIds={masteredIds}
-            onToggleMastered={handleToggleMastered}
-            accent={accent}
-            voiceURI={selectedVoiceURI}
-            repeatTwice={repeatTwice}
-            onInspectTerm={handleInspectTerm}
-            lang={uiLang}
-            dict={dict}
-          />
-        )}
+          {activeMode === 'list' && (
+            <TermListView
+              allTerms={TERMINOLOGY_DATA}
+              sheetFilter={sheetFilter}
+              masteredIds={masteredIds}
+              onToggleMastered={handleToggleMastered}
+              accent={accent}
+              voiceURI={selectedVoiceURI}
+              repeatTwice={repeatTwice}
+              onInspectTerm={handleInspectTerm}
+              lang={uiLang}
+              dict={dict}
+            />
+          )}
 
-        {activeMode === 'quiz' && (
-          <QuizView
-            pool={activeSheetTerms}
-            allTerms={TERMINOLOGY_DATA}
-            accent={accent}
-            voiceURI={selectedVoiceURI}
-            repeatTwice={repeatTwice}
-            sfxMuted={sfxMuted}
-            onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
-            lang={uiLang}
-            dict={dict}
-          />
-        )}
+          {activeMode === 'quiz' && (
+            <QuizView
+              pool={activeSheetTerms}
+              allTerms={TERMINOLOGY_DATA}
+              accent={accent}
+              voiceURI={selectedVoiceURI}
+              repeatTwice={repeatTwice}
+              sfxMuted={sfxMuted}
+              onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
+              lang={uiLang}
+              dict={dict}
+            />
+          )}
 
-        {activeMode === 'smart' && (
-          <SmartMemorizeView
-            pool={activeSheetTerms}
-            allTerms={TERMINOLOGY_DATA}
-            sheetFilter={sheetFilter}
-            masteredIds={masteredIds}
-            onMarkMastered={handleMarkMastered}
-            accent={accent}
-            voiceURI={selectedVoiceURI}
-            repeatTwice={repeatTwice}
-            sfxMuted={sfxMuted}
-            onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
-            lang={uiLang}
-            dict={dict}
-          />
-        )}
+          {activeMode === 'smart' && (
+            <SmartMemorizeView
+              pool={activeSheetTerms}
+              allTerms={TERMINOLOGY_DATA}
+              sheetList={SHEET_LIST}
+              sheetFilter={sheetFilter}
+              masteredIds={masteredIds}
+              onMarkMastered={handleMarkMastered}
+              accent={accent}
+              voiceURI={selectedVoiceURI}
+              repeatTwice={repeatTwice}
+              sfxMuted={sfxMuted}
+              onToggleSfxMuted={() => setSfxMuted((prev) => !prev)}
+              lang={uiLang}
+              dict={dict}
+            />
+          )}
+        </div>
       </main>
 
-      <footer className="border-t border-[#E2E6EC] pb-24 pt-5 text-center text-xs text-[#6B7280] dark:border-[#232D3F] dark:text-[#9CA3AF] md:py-5">
+      <footer className="border-t border-[#D8C59B]/55 bg-[#F7F3EA]/65 pb-32 pt-6 text-center text-xs text-[#78716C] backdrop-blur-md dark:border-amber-400/15 dark:bg-[#0D0F12]/65 dark:text-[#9CA3AF] md:py-5">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 sm:px-6">
           <PWAInstallButton dict={dict} />
           <div>{dict.footer(TERMINOLOGY_DATA.length)}</div>
@@ -356,8 +404,23 @@ export default function App() {
       <MobileBottomNav
         activeMode={activeMode}
         onModeChange={handleModeChange}
+        lang={uiLang}
         dict={dict}
       />
+
+      <GlobalSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        allTerms={TERMINOLOGY_DATA}
+        masteredIds={masteredIds}
+        accent={accent}
+        voiceURI={selectedVoiceURI}
+        repeatTwice={repeatTwice}
+        onSelectTerm={handleInspectTerm}
+        lang={uiLang}
+        dict={dict}
+      />
+      </div>
     </div>
   );
 }

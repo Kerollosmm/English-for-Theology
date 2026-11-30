@@ -1,6 +1,9 @@
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import {applyDynamicBrandIcons} from './utils/brandIcon.ts';
+
+void applyDynamicBrandIcons();
 
 createRoot(document.getElementById('root')!).render(<App />);
 

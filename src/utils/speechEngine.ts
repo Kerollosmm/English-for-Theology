@@ -1,5 +1,5 @@
 export type VoiceAccent = 'en-US' | 'en-GB';
-export type SpeechSpeed = 1.0 | 0.7;
+export type SpeechSpeed = 1.0 | 0.7 | 0.65;
 
 export interface SpeakOptions {
   text: string;

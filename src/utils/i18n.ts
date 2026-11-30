@@ -4,7 +4,7 @@ export type UiLanguage = 'en' | 'ar';
 
 export const UI_LANGUAGE_STORAGE_KEY = 'st250-ui-lang';
 
-const SHEET_TOPICS_AR: Record<SheetNumber, string> = {
+const SHEET_TOPICS_AR: Partial<Record<number, string>> = {
   1: 'الثالوث والمسيح والخلاص',
   2: 'الليتورجيا والأسرار والطبيعة',
   3: 'التجسد والنعمة والفداء',
@@ -29,10 +29,14 @@ export function getLocalizedSheetShortLabel(
 
 export function getLocalizedSheetLabel(
   sheetNumber: SheetNumber | null,
-  lang: UiLanguage
+  lang: UiLanguage,
+  customLabel?: string
 ): string {
   if (sheetNumber === null) {
     return lang === 'ar' ? 'كل الشيتات' : 'All Sheets';
+  }
+  if (customLabel && customLabel.trim().length > 0) {
+    return customLabel.trim();
   }
   return lang === 'ar' ? `شيت ${sheetNumber}` : `Sheet ${sheetNumber}`;
 }
@@ -40,11 +44,15 @@ export function getLocalizedSheetLabel(
 export function getLocalizedSheetTopic(
   sheetNumber: SheetNumber | null,
   englishTopic: string,
-  lang: UiLanguage
+  lang: UiLanguage,
+  totalSheetCount?: number
 ): string {
   if (lang === 'en') return englishTopic;
-  if (sheetNumber === null) return 'مجموعة ST250 الكاملة (10 شيتات)';
-  return SHEET_TOPICS_AR[sheetNumber];
+  if (sheetNumber === null) {
+    const count = totalSheetCount ?? 10;
+    return `مجموعة ST250 الكاملة (${count} شيتات)`;
+  }
+  return SHEET_TOPICS_AR[sheetNumber] ?? (englishTopic || 'شيت مصطلحات مستورد');
 }
 
 export interface UiDictionary {
@@ -60,6 +68,8 @@ export interface UiDictionary {
     switchToLight: string;
     switchToDark: string;
     switchLanguageAria: string;
+    quickSearch: string;
+    quickSearchAria: string;
   };
   toolbar: {
     regionAria: string;
@@ -72,6 +82,11 @@ export interface UiDictionary {
     repeatTwice: string;
     termsWord: string;
     masteredProgress: (mastered: number, total: number) => string;
+    masteryBreakdownTitle: string;
+    masteryBreakdownSubtitle: string;
+    masteryRingAria: (pct: number) => string;
+    overallMastery: string;
+    jumpToSheetHint: string;
   };
   flashcards: {
     title: string;
@@ -98,13 +113,23 @@ export interface UiDictionary {
     speakingNormal: string;
     listenSlow: string;
     speakingSlow: string;
+    repeatTwice: string;
+    replayAudio: string;
+    arabicMeaningLabel: string;
     hiddenPrompt: string;
     revealTranslation: string;
     hideTranslation: string;
+    flipToBackHint: string;
+    flipToFront: string;
     previous: string;
     next: string;
     hideArabicAid: string;
     showArabicAid: string;
+    shortcutSpaceKey: string;
+    shortcutSpaceAction: string;
+    shortcutEnterKey: string;
+    shortcutEnterAction: string;
+    shortcutArrowsAction: string;
     shortcuts: string;
     mobileSwipeHint: string;
     emptySheet: string;
@@ -130,6 +155,10 @@ export interface UiDictionary {
     masteredLabel: string;
     focusCard: string;
     openInFlashcards: string;
+    exampleDrawerTitle: string;
+    viewExample: string;
+    hideExample: string;
+    phoneticLabel: string;
   };
   quiz: {
     title: string;
@@ -241,6 +270,15 @@ export interface UiDictionary {
     close: string;
     offlineBadge: string;
   };
+  searchModal: {
+    title: string;
+    placeholder: string;
+    emptyPrompt: string;
+    noResults: string;
+    resultsCount: (shown: number, total: number) => string;
+    openCard: string;
+    escClose: string;
+  };
   footer: (count: number) => string;
 }
 
@@ -257,6 +295,8 @@ const EN_DICT: UiDictionary = {
     switchToLight: 'Switch to light mode',
     switchToDark: 'Switch to dark mode',
     switchLanguageAria: 'Switch interface language to Arabic',
+    quickSearch: 'Search',
+    quickSearchAria: 'Quick global search (Ctrl+K)',
   },
   toolbar: {
     regionAria: 'Study controls and audio settings',
@@ -269,6 +309,11 @@ const EN_DICT: UiDictionary = {
     repeatTwice: 'Repeat 2×',
     termsWord: 'terms',
     masteredProgress: (m, t) => `${m} of ${t} mastered`,
+    masteryBreakdownTitle: 'Mastery Breakdown',
+    masteryBreakdownSubtitle: 'Progress across all ST250 sheets',
+    masteryRingAria: (pct) => `Overall mastery ${pct}%. Open per-sheet breakdown`,
+    overallMastery: 'Overall Mastery',
+    jumpToSheetHint: 'Tap any sheet to filter',
   },
   flashcards: {
     title: 'Focus Study',
@@ -277,7 +322,7 @@ const EN_DICT: UiDictionary = {
     pausePresentation: 'Pause Presentation',
     stop: 'Stop',
     speedNormal: '1.0× Speed',
-    speedSlow: '0.7× Slow',
+    speedSlow: '0.65× Slow',
     shuffle: 'Shuffle',
     presentationMode: 'Presentation Mode',
     phaseSpeaking: 'Speaking English term',
@@ -293,17 +338,27 @@ const EN_DICT: UiDictionary = {
     arabicAidPrefix: 'النطق التقريبي:',
     listenNormal: 'Listen (1.0×)',
     speakingNormal: 'Speaking (1.0×)',
-    listenSlow: 'Slow (0.7×)',
-    speakingSlow: 'Speaking (0.7×)',
+    listenSlow: 'Slow (0.65×)',
+    speakingSlow: 'Speaking (0.65×)',
+    repeatTwice: 'Repeat 2×',
+    replayAudio: 'Replay Audio',
+    arabicMeaningLabel: 'Arabic Translation',
     hiddenPrompt: 'Arabic translation hidden for active recall',
-    revealTranslation: 'Reveal Translation',
-    hideTranslation: 'Hide Translation',
+    revealTranslation: 'Flip to Reveal',
+    hideTranslation: 'Flip to Front',
+    flipToBackHint: 'Tap card to flip for Arabic translation',
+    flipToFront: 'Flip to Front',
     previous: 'Previous',
     next: 'Next',
     hideArabicAid: 'Hide Arabic aid',
     showArabicAid: 'Show Arabic aid',
-    shortcuts: 'Shortcuts: Space to pronounce · Enter to reveal or hide · Left and Right arrows to navigate',
-    mobileSwipeHint: 'Swipe left or right for next/previous · Tap card to reveal',
+    shortcutSpaceKey: 'Space',
+    shortcutSpaceAction: 'Speak',
+    shortcutEnterKey: 'Enter',
+    shortcutEnterAction: 'Flip',
+    shortcutArrowsAction: 'Navigate',
+    shortcuts: 'Space: Speak · Enter: Flip · ← →: Navigate',
+    mobileSwipeHint: 'Swipe left or right · Tap card to flip',
     emptySheet: 'No terms available for the selected sheet.',
   },
   termList: {
@@ -327,6 +382,10 @@ const EN_DICT: UiDictionary = {
     masteredLabel: 'Mastered',
     focusCard: 'Focus Card',
     openInFlashcards: 'Open in Flashcards',
+    exampleDrawerTitle: 'Contextual Example',
+    viewExample: 'Example',
+    hideExample: 'Hide example',
+    phoneticLabel: 'Pronunciation Guide',
   },
   quiz: {
     title: 'Quick Quiz',
@@ -435,6 +494,20 @@ const EN_DICT: UiDictionary = {
     close: 'Close',
     offlineBadge: 'Offline Mode — Studying from cached data',
   },
+  searchModal: {
+    title: 'Quick Search',
+    placeholder: 'Search English or Arabic theology terms...',
+    emptyPrompt: 'Type any English or Arabic term to search across all 282 ST250 entries.',
+    noResults: 'No matching terms found. Try another keyword.',
+    resultsCount: (shown, total) =>
+      shown < total
+        ? `Showing ${shown} of ${total} matches`
+        : total === 1
+          ? '1 match'
+          : `${total} matches`,
+    openCard: 'Open card',
+    escClose: 'Esc to close',
+  },
   footer: (count) =>
     `Tyrannus’ Orthodox Theological Seminary · English for Theology ST250 · Sheets 1–4 & 7–12 (${count} Terms)`,
 };
@@ -452,6 +525,8 @@ const AR_DICT: UiDictionary = {
     switchToLight: 'التبديل إلى الوضع النهاري',
     switchToDark: 'التبديل إلى الوضع الليلي',
     switchLanguageAria: 'Switch interface language to English',
+    quickSearch: 'بحث',
+    quickSearchAria: 'بحث سريع في جميع المصطلحات (Ctrl+K)',
   },
   toolbar: {
     regionAria: 'أدوات المذاكرة وإعدادات الصوت',
@@ -464,6 +539,11 @@ const AR_DICT: UiDictionary = {
     repeatTwice: 'تكرار 2×',
     termsWord: 'مصطلح',
     masteredProgress: (m, t) => `تم حفظ ${m} من ${t}`,
+    masteryBreakdownTitle: 'تفصيل التقدم حسب الشيت',
+    masteryBreakdownSubtitle: 'نسبة الحفظ في كل شيتات ST250',
+    masteryRingAria: (pct) => `نسبة الحفظ ${pct}%. عرض تفصيل الشيتات`,
+    overallMastery: 'الإجمالي الكلي',
+    jumpToSheetHint: 'اضغط على أي شيت للانتقال إليه',
   },
   flashcards: {
     title: 'المذاكرة المركزة',
@@ -472,7 +552,7 @@ const AR_DICT: UiDictionary = {
     pausePresentation: 'إيقاف مؤقت',
     stop: 'إيقاف',
     speedNormal: 'سرعة 1.0×',
-    speedSlow: 'بطيء 0.7×',
+    speedSlow: 'بطيء 0.65×',
     shuffle: 'خلط',
     presentationMode: 'وضع العرض التلقائي',
     phaseSpeaking: 'جاري نطق المصطلح الإنجليزي',
@@ -488,17 +568,27 @@ const AR_DICT: UiDictionary = {
     arabicAidPrefix: 'النطق التقريبي:',
     listenNormal: 'استماع (1.0×)',
     speakingNormal: 'جاري النطق (1.0×)',
-    listenSlow: 'بطيء (0.7×)',
-    speakingSlow: 'جاري النطق (0.7×)',
+    listenSlow: 'بطيء (0.65×)',
+    speakingSlow: 'جاري النطق (0.65×)',
+    repeatTwice: 'تكرار 2×',
+    replayAudio: 'إعادة النطق',
+    arabicMeaningLabel: 'الترجمة العربية',
     hiddenPrompt: 'الترجمة العربية مخفية للمراجعة النشطة',
-    revealTranslation: 'إظهار الترجمة',
-    hideTranslation: 'إخفاء الترجمة',
+    revealTranslation: 'اقلب البطاقة للترجمة',
+    hideTranslation: 'العودة للوجه الأمامي',
+    flipToBackHint: 'اضغط على البطاقة لقلبها وإظهار الترجمة',
+    flipToFront: 'العودة للوجه الأمامي',
     previous: 'السابق',
     next: 'التالي',
     hideArabicAid: 'إخفاء النطق العربي',
     showArabicAid: 'إظهار النطق العربي',
-    shortcuts: 'اختصارات: المسافة للنطق · Enter للإظهار/الإخفاء · الأسهم للتنقل',
-    mobileSwipeHint: 'اسحب يميناً أو يساراً للتنقل · اضغط على البطاقة لإظهار الترجمة',
+    shortcutSpaceKey: 'Space',
+    shortcutSpaceAction: 'نطق',
+    shortcutEnterKey: 'Enter',
+    shortcutEnterAction: 'قلب البطاقة',
+    shortcutArrowsAction: 'تنقل',
+    shortcuts: 'Space: نطق · Enter: قلب البطاقة · ← →: تنقل',
+    mobileSwipeHint: 'اسحب يميناً أو يساراً · اضغط لقلب البطاقة',
     emptySheet: 'لا توجد مصطلحات متاحة للشيت المحدد.',
   },
   termList: {
@@ -522,6 +612,10 @@ const AR_DICT: UiDictionary = {
     masteredLabel: 'محفوظ',
     focusCard: 'بطاقة مركزة',
     openInFlashcards: 'فتح في بطاقات المذاكرة',
+    exampleDrawerTitle: 'مثال لاهوتي في السياق',
+    viewExample: 'مثال',
+    hideExample: 'إخفاء المثال',
+    phoneticLabel: 'دليل النطق',
   },
   quiz: {
     title: 'اختبار سريع',
@@ -629,6 +723,16 @@ const AR_DICT: UiDictionary = {
     iosGuideStep2: 'مرّر للأسفل واضغط على إضافة إلى الشاشة الرئيسية (Add to Home Screen).',
     close: 'إغلاق',
     offlineBadge: 'وضع عدم الاتصال — يتم العرض من الذاكرة المحلية',
+  },
+  searchModal: {
+    title: 'بحث سريع',
+    placeholder: 'ابحث عن أي مصطلح بالإنجليزية أو العربية...',
+    emptyPrompt: 'اكتب أي كلمة بالإنجليزية أو العربية للبحث في جميع الـ 282 مصطلحاً.',
+    noResults: 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.',
+    resultsCount: (shown, total) =>
+      shown < total ? `عرض ${shown} من أصل ${total} نتيجة` : `${total} نتيجة`,
+    openCard: 'فتح البطاقة',
+    escClose: 'Esc للإغلاق',
   },
   footer: (count) =>
     `كلية تيرانس اللاهوتية الأرثوذكسية · الإنجليزية للاهوت ST250 · الشيتات 1–4 و7–12 (${count} مصطلح)`,

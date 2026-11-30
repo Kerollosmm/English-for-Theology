@@ -1,4 +1,10 @@
-import type { SheetFilter, SheetNumber, TermEntry } from '../data/terminology';
+import {
+  SHEET_LIST,
+  type SheetFilter,
+  type SheetInfo,
+  type SheetNumber,
+  type TermEntry,
+} from '../data/terminology';
 
 export type { SheetFilter } from '../data/terminology';
 export type MasteryFilter = 'all' | 'unmastered' | 'mastered';
@@ -188,3 +194,91 @@ export function classifyHorizontalSwipe(
   }
   return swipedLeft ? 'next' : 'prev';
 }
+
+export type SlideAxis = 'left' | 'right';
+
+/**
+ * Resolves outgoing exit direction and incoming entry side for card slide
+ * navigation, respecting LTR and RTL reading directions.
+ */
+export function resolveCardSlideAxes(
+  direction: 'next' | 'prev',
+  isRtl = false
+): { exitTo: SlideAxis; enterFrom: SlideAxis } {
+  const moveLeft = isRtl ? direction === 'prev' : direction === 'next';
+  return moveLeft
+    ? { exitTo: 'left', enterFrom: 'right' }
+    : { exitTo: 'right', enterFrom: 'left' };
+}
+
+/**
+ * Maps live horizontal touch drag distance into a subtle, clamped card tilt
+ * angle (in degrees) for tactile swipe feedback.
+ */
+export function computeSwipeDragTilt(dragOffsetX: number, maxDeg = 2.8): number {
+  if (!Number.isFinite(dragOffsetX) || dragOffsetX === 0) return 0;
+  const raw = dragOffsetX * 0.085;
+  return Math.max(-maxDeg, Math.min(maxDeg, Number(raw.toFixed(2))));
+}
+
+export interface SheetMasteryBreakdown {
+  id: SheetFilter;
+  sheetNumber: SheetNumber;
+  topic: string;
+  customLabel?: string;
+  isCustom?: boolean;
+  mastered: number;
+  total: number;
+  percentage: number;
+}
+
+/**
+ * Computes individual mastery counts and percentages for every sheet
+ * (built-in ST250 sheets + any custom imported sheets) for the mastery ring popover.
+ */
+export function computePerSheetMastery(
+  allTerms: readonly TermEntry[],
+  masteredIds: ReadonlySet<string>,
+  sheetList: readonly SheetInfo[] = SHEET_LIST
+): SheetMasteryBreakdown[] {
+  return sheetList
+    .filter(
+      (sheet): sheet is SheetInfo & { sheetNumber: SheetNumber } =>
+        sheet.sheetNumber !== null
+    )
+    .map((sheet) => {
+      const sheetTerms = allTerms.filter(
+        (term) => term.sheet === sheet.sheetNumber
+      );
+      const stats = computeMasteryStats(sheetTerms, masteredIds);
+      return {
+        id: sheet.id,
+        sheetNumber: sheet.sheetNumber,
+        topic: sheet.topic,
+        customLabel: sheet.customLabel,
+        isCustom: sheet.isCustom,
+        mastered: stats.mastered,
+        total: stats.total,
+        percentage: stats.percentage,
+      };
+    });
+}
+
+/**
+ * Computes SVG stroke-dasharray / stroke-dashoffset geometry for a circular progress ring.
+ */
+export function computeRingStrokeMetrics(
+  percentage: number,
+  radius: number
+): { circumference: number; strokeDashoffset: number; clampedPct: number } {
+  const safeRadius = Math.max(1, radius);
+  const clampedPct = Number.isFinite(percentage)
+    ? Math.max(0, Math.min(100, Math.round(percentage)))
+    : 0;
+  const circumference = Number((2 * Math.PI * safeRadius).toFixed(2));
+  const strokeDashoffset = Number(
+    (circumference * (1 - clampedPct / 100)).toFixed(2)
+  );
+  return { circumference, strokeDashoffset, clampedPct };
+}
+

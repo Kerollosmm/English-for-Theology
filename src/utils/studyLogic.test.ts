@@ -10,6 +10,10 @@ import {
   formatCardIndex,
   getQuizResultTier,
   classifyHorizontalSwipe,
+  resolveCardSlideAxes,
+  computeSwipeDragTilt,
+  computePerSheetMastery,
+  computeRingStrokeMetrics,
 } from './studyLogic';
 import { getDictionary } from './i18n';
 import {
@@ -204,4 +208,66 @@ test('EN and AR dictionaries include mobile swipe hint and PWA install/offline l
   assert.ok(en.pwa.offlineBadge.trim().length > 0);
   assert.ok(ar.pwa.offlineBadge.trim().length > 0);
 });
+
+test('resolveCardSlideAxes aligns outgoing/incoming slide sides for LTR and RTL', () => {
+  assert.deepEqual(resolveCardSlideAxes('next', false), { exitTo: 'left', enterFrom: 'right' });
+  assert.deepEqual(resolveCardSlideAxes('prev', false), { exitTo: 'right', enterFrom: 'left' });
+  assert.deepEqual(resolveCardSlideAxes('next', true), { exitTo: 'right', enterFrom: 'left' });
+  assert.deepEqual(resolveCardSlideAxes('prev', true), { exitTo: 'left', enterFrom: 'right' });
+});
+
+test('computeSwipeDragTilt maps drag offset into a clamped subtle tilt angle', () => {
+  assert.equal(computeSwipeDragTilt(0), 0);
+  assert.ok(computeSwipeDragTilt(20) > 0 && computeSwipeDragTilt(20) < 2.8);
+  assert.ok(computeSwipeDragTilt(-20) < 0 && computeSwipeDragTilt(-20) > -2.8);
+  assert.equal(computeSwipeDragTilt(500), 2.8);
+  assert.equal(computeSwipeDragTilt(-500), -2.8);
+});
+
+test('computePerSheetMastery returns all 10 ST250 sheets with accurate per-sheet counts and percentages', () => {
+  const mastered = new Set<string>(['s1-01', 's1-02', 's1-03', 's12-01', 's12-02']);
+  const breakdown = computePerSheetMastery(TERMINOLOGY_DATA, mastered);
+
+  assert.equal(breakdown.length, 10);
+  assert.deepEqual(
+    breakdown.map((b) => b.sheetNumber),
+    [1, 2, 3, 4, 7, 8, 9, 10, 11, 12]
+  );
+
+  const s1 = breakdown.find((b) => b.sheetNumber === 1);
+  assert.ok(s1);
+  assert.equal(s1.mastered, 3);
+  assert.equal(s1.total, 18);
+  assert.equal(s1.percentage, 17);
+
+  const s2 = breakdown.find((b) => b.sheetNumber === 2);
+  assert.ok(s2);
+  assert.equal(s2.mastered, 0);
+  assert.equal(s2.percentage, 0);
+
+  const s12 = breakdown.find((b) => b.sheetNumber === 12);
+  assert.ok(s12);
+  assert.equal(s12.mastered, 2);
+  assert.equal(s12.total, 33);
+  assert.equal(s12.percentage, 6);
+});
+
+test('computeRingStrokeMetrics calculates SVG circumference and clamps percentages cleanly', () => {
+  const zero = computeRingStrokeMetrics(0, 15);
+  assert.equal(zero.clampedPct, 0);
+  assert.equal(zero.strokeDashoffset, zero.circumference);
+
+  const half = computeRingStrokeMetrics(50, 15);
+  assert.equal(half.clampedPct, 50);
+  assert.ok(Math.abs(half.strokeDashoffset - half.circumference / 2) < 0.05);
+
+  const full = computeRingStrokeMetrics(100, 15);
+  assert.equal(full.clampedPct, 100);
+  assert.equal(full.strokeDashoffset, 0);
+
+  assert.equal(computeRingStrokeMetrics(-25, 15).clampedPct, 0);
+  assert.equal(computeRingStrokeMetrics(140, 15).clampedPct, 100);
+});
+
+
 

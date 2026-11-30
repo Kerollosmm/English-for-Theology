@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Repeat, Volume2 } from 'lucide-react';
-import { getSheetInfo, SHEET_LIST } from '../data/terminology';
+import { getSheetInfo, type SheetInfo, type TermEntry } from '../data/terminology';
 import type { SheetFilter } from '../utils/studyLogic';
 import { speechEngine, type VoiceAccent } from '../utils/speechEngine';
 import {
@@ -10,8 +10,12 @@ import {
   type UiDictionary,
   type UiLanguage,
 } from '../utils/i18n';
+import { MasteryRingPopover } from './MasteryRingPopover';
 
 interface StudyToolbarProps {
+  allTerms: readonly TermEntry[];
+  sheetList: readonly SheetInfo[];
+  masteredIds: ReadonlySet<string>;
   sheetFilter: SheetFilter;
   onSheetFilterChange: (filter: SheetFilter) => void;
   accent: VoiceAccent;
@@ -27,6 +31,9 @@ interface StudyToolbarProps {
 }
 
 export function StudyToolbar({
+  allTerms,
+  sheetList,
+  masteredIds,
   sheetFilter,
   onSheetFilterChange,
   accent,
@@ -51,7 +58,8 @@ export function StudyToolbar({
     });
   }, []);
 
-  const activeInfo = getSheetInfo(sheetFilter);
+  const activeInfo = getSheetInfo(sheetFilter, sheetList);
+  const totalSheetCount = Math.max(1, sheetList.length - 1);
   const masteryPct = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
 
   const selectValue = selectedVoiceURI ? `voice:${selectedVoiceURI}` : `accent:${accent}`;
@@ -68,21 +76,30 @@ export function StudyToolbar({
   return (
     <section
       aria-label={dict.toolbar.regionAria}
-      className="border-b border-[#E2E6EC] bg-white/75 dark:border-[#232D3F] dark:bg-[#101622]/75"
+      className="border-b border-[#D8C59B]/60 bg-[#FFFDF9]/72 backdrop-blur-xl transition-colors duration-200 dark:border-amber-400/15 dark:bg-[#12151B]/72"
     >
-      <div className="mx-auto max-w-6xl space-y-2 px-4 py-2.5 sm:space-y-2.5 sm:px-6 sm:py-3">
-        {/* Row 1: Horizontally Scrollable Sheet Pills + Audio Controls */}
+      <div className="mx-auto max-w-6xl space-y-2 px-3 py-2.5 sm:space-y-2.5 sm:px-6 sm:py-3">
+        {/* Row 1: Horizontally Scrollable Snap-X Sheet Pills + Compact Audio Controls */}
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3">
           <div
             role="tablist"
             aria-label={dict.toolbar.sheetFilterAria}
-            className="no-scrollbar flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-[#E2E6EC] bg-[#F1F5F9] p-1 dark:border-[#232D3F] dark:bg-[#0B0F17] sm:gap-0.5 sm:rounded-lg"
+            className="no-scrollbar flex min-w-0 snap-x snap-mandatory flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain rounded-xl border border-[#D8C59B]/70 bg-[#EFE8D8]/75 p-1 backdrop-blur-md dark:border-amber-400/20 dark:bg-[#0D0F12]/75 sm:gap-0.5 sm:rounded-lg"
           >
-            {SHEET_LIST.map((sheet) => {
+            {sheetList.map((sheet) => {
               const active = sheetFilter === sheet.id;
               const shortLbl = getLocalizedSheetShortLabel(sheet.sheetNumber, lang);
-              const fullLbl = getLocalizedSheetLabel(sheet.sheetNumber, lang);
-              const topicLbl = getLocalizedSheetTopic(sheet.sheetNumber, sheet.topic, lang);
+              const fullLbl = getLocalizedSheetLabel(
+                sheet.sheetNumber,
+                lang,
+                sheet.customLabel
+              );
+              const topicLbl = getLocalizedSheetTopic(
+                sheet.sheetNumber,
+                sheet.topic,
+                lang,
+                totalSheetCount
+              );
               return (
                 <button
                   key={sheet.id}
@@ -91,20 +108,21 @@ export function StudyToolbar({
                   aria-selected={active}
                   aria-label={`${fullLbl} (${sheet.count} ${dict.toolbar.termsWord})`}
                   title={`${fullLbl} — ${topicLbl} (${sheet.count} ${dict.toolbar.termsWord})`}
+                  data-sheet-pill={sheet.id}
                   onClick={() => onSheetFilterChange(sheet.id)}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A8A] sm:min-h-8 sm:rounded-md sm:px-2.5 sm:py-1 ${
+                  className={`inline-flex min-h-[44px] shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-8 sm:rounded-md sm:px-2.5 sm:py-1 ${
                     active
-                      ? 'bg-white text-[#111827] shadow-xs dark:bg-[#1C2536] dark:text-[#F3F4F6]'
-                      : 'text-[#4B5563] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6]'
+                      ? 'bg-[#FFFDF9] text-[#1C1917] shadow-xs ring-1 ring-[#D4AF37]/40 dark:bg-[#1C2029] dark:text-[#F5F3EF] dark:ring-amber-400/30'
+                      : 'text-[#57534E] hover:text-[#1C1917] dark:text-[#9CA3AF] dark:hover:text-[#F5F3EF]'
                   }`}
                 >
                   <span>{shortLbl}</span>
                   {sheet.id === 'all' && (
                     <span
-                      className={`tabular-nums text-[11px] ${
+                      className={`tabular-nums text-[11px] font-semibold ${
                         active
-                          ? 'text-[#1E3A8A] dark:text-[#60A5FA]'
-                          : 'text-[#6B7280]'
+                          ? 'text-[#9A6B1E] dark:text-[#D4AF37]'
+                          : 'text-[#78716C] dark:text-[#9CA3AF]'
                       }`}
                     >
                       {sheet.count}
@@ -116,20 +134,20 @@ export function StudyToolbar({
           </div>
 
           {/* Right: Male Voice Selector + Repeat 2x */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 lg:shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 lg:shrink-0">
             <div className="inline-flex min-w-0 flex-1 items-center gap-2 sm:flex-initial">
               <label
                 htmlFor="voice-accent-select"
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]"
+                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]"
               >
-                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Volume2 className="h-3.5 w-3.5 text-[#9A6B1E] dark:text-[#D4AF37]" aria-hidden="true" />
                 <span className="hidden sm:inline">{dict.toolbar.maleVoice}</span>
               </label>
               <select
                 id="voice-accent-select"
                 value={selectValue}
                 onChange={(e) => handleVoiceSelectChange(e.target.value)}
-                className="min-h-[44px] w-full min-w-0 max-w-[220px] truncate rounded-lg border border-[#E2E6EC] bg-white px-2.5 py-1.5 text-base font-medium text-[#111827] transition-colors hover:border-[#CBD5E1] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A8A] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#F3F4F6] dark:hover:border-[#334155] sm:min-h-9 sm:w-auto sm:max-w-[205px] sm:text-xs"
+                className="min-h-[44px] w-full min-w-0 truncate rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-2.5 py-1.5 text-base font-medium text-[#1C1917] backdrop-blur-md transition-all duration-150 hover:border-[#D4AF37]/60 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#F5F3EF] dark:hover:border-amber-400/35 dark:focus-visible:outline-[#D4AF37] sm:min-h-9 sm:w-auto sm:max-w-[205px] sm:rounded-lg sm:text-xs"
               >
                 <optgroup label={dict.toolbar.autoMaleAccent}>
                   <option value="accent:en-US">{dict.toolbar.maleEnglishUS}</option>
@@ -154,10 +172,10 @@ export function StudyToolbar({
               type="button"
               aria-pressed={repeatTwice}
               onClick={onToggleRepeat}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1E3A8A] sm:min-h-9 ${
+              className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] sm:min-h-9 sm:rounded-lg ${
                 repeatTwice
-                  ? 'border-[#1E3A8A] bg-[#1E3A8A] text-white dark:border-[#3B82F6] dark:bg-[#3B82F6] dark:text-white'
-                  : 'border-[#E2E6EC] bg-white text-[#374151] hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]'
+                  ? 'border-[#9A6B1E] bg-[#9A6B1E] text-[#FFFDF9] dark:border-[#D4AF37] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
+                  : 'border-[#D8C59B]/75 bg-[#FFFDF9]/80 text-[#57534E] hover:border-[#D4AF37]/60 hover:bg-[#F4EEE1] hover:text-[#1C1917] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-amber-400/35 dark:hover:bg-[#1C2029]'
               }`}
             >
               <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,27 +185,47 @@ export function StudyToolbar({
         </div>
 
         {/* Row 2: Unboxed Active Sheet Topic & Mastery Progress Metadata */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[#57534E] dark:text-[#9CA3AF]">
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
-              {getLocalizedSheetLabel(activeInfo.sheetNumber, lang)}
+            <span className="font-semibold text-[#1C1917] dark:text-[#F5F3EF]">
+              {getLocalizedSheetLabel(
+                activeInfo.sheetNumber,
+                lang,
+                activeInfo.customLabel
+              )}
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span aria-hidden="true" className="hidden text-[#C7B899] dark:text-amber-500/35 sm:inline">·</span>
             <span className="hidden sm:inline">
-              {getLocalizedSheetTopic(activeInfo.sheetNumber, activeInfo.topic, lang)}
+              {getLocalizedSheetTopic(
+                activeInfo.sheetNumber,
+                activeInfo.topic,
+                lang,
+                totalSheetCount
+              )}
             </span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#C7B899] dark:text-amber-500/35">·</span>
             <span className="tabular-nums">
               {activeInfo.count} {dict.toolbar.termsWord}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="tabular-nums font-medium text-[#111827] dark:text-[#F3F4F6]">
+          <div className="flex items-center gap-2.5">
+            <span className="tabular-nums font-medium text-[#1C1917] dark:text-[#F5F3EF]">
               {dict.toolbar.masteredProgress(masteredCount, totalCount)}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{masteryPct}%</span>
+            {/* Desktop Mastery Ring (Mobile shows this directly in the compact top Header) */}
+            <div className="hidden md:flex">
+              <MasteryRingPopover
+                allTerms={allTerms}
+                sheetList={sheetList}
+                masteredIds={masteredIds}
+                activePercentage={masteryPct}
+                activeSheetFilter={sheetFilter}
+                onSelectSheet={onSheetFilterChange}
+                lang={lang}
+                dict={dict}
+              />
+            </div>
           </div>
         </div>
       </div>

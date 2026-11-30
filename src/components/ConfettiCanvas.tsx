@@ -27,22 +27,21 @@ interface ConfettiParticle {
 }
 
 const PERFECT_COLORS = [
-  '#F59E0B', // Rich gold
+  '#D4AF37', // Brushed antique gold
   '#FBBF24', // Warm amber gold
-  '#FDE047', // Bright gold highlight
-  '#2563EB', // Royal cobalt
-  '#60A5FA', // Sky blue
-  '#10B981', // Emerald
-  '#F43F5E', // Festive coral
-  '#A855F7', // Royal violet
+  '#FDE68A', // Pale gold foil
+  '#B45309', // Burnished bronze gold
+  '#991B1B', // Deep burgundy
+  '#FFFDF9', // Ivory parchment
+  '#10B981', // Emerald accent
 ];
 
 const PASSED_COLORS = [
-  '#2563EB', // Cobalt
-  '#60A5FA', // Sky
+  '#D4AF37', // Antique gold
+  '#FBBF24', // Warm amber
+  '#B45309', // Burnished gold
+  '#991B1B', // Deep burgundy
   '#10B981', // Emerald
-  '#F59E0B', // Gold
-  '#38BDF8', // Azure
 ];
 
 /**

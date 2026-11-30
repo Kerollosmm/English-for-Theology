@@ -11,7 +11,7 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react';
-import type { SheetFilter, TermEntry } from '../data/terminologyTypes';
+import type { SheetFilter, SheetInfo, TermEntry } from '../data/terminologyTypes';
 import { getSheetInfo } from '../data/terminology';
 import {
   calculateAnswerXp,
@@ -64,6 +64,7 @@ function readGameRecord(gameId: MiniGameId, filter: SheetFilter): number | null 
 interface SmartMemorizeViewProps {
   pool: readonly TermEntry[];
   allTerms: readonly TermEntry[];
+  sheetList: readonly SheetInfo[];
   sheetFilter: SheetFilter;
   masteredIds: ReadonlySet<string>;
   onMarkMastered: (id: string) => void;
@@ -79,6 +80,7 @@ interface SmartMemorizeViewProps {
 export function SmartMemorizeView({
   pool,
   allTerms,
+  sheetList,
   sheetFilter,
   masteredIds,
   onMarkMastered,
@@ -109,7 +111,10 @@ export function SmartMemorizeView({
 
   const levelInfo = useMemo(() => getLevelFromXp(totalXp), [totalXp]);
   const comboMultiplier = getComboMultiplier(streak);
-  const activeSheetInfo = useMemo(() => getSheetInfo(sheetFilter), [sheetFilter]);
+  const activeSheetInfo = useMemo(
+    () => getSheetInfo(sheetFilter, sheetList),
+    [sheetFilter, sheetList]
+  );
 
   const currentBestRecord = useMemo(
     () => readGameRecord(activeGame, sheetFilter),
@@ -304,10 +309,10 @@ export function SmartMemorizeView({
       {/* Section Heading */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F3F4F6] sm:text-3xl">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F3EF] sm:text-3xl">
             {t.title}
           </h1>
-          <p className="mt-1 text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-sm text-[#57534E] dark:text-[#9CA3AF]">
             {t.subtitle}
           </p>
         </div>
@@ -317,12 +322,12 @@ export function SmartMemorizeView({
             type="button"
             aria-pressed={!sfxMuted}
             onClick={onToggleSfxMuted}
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-3 py-1.5 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-3 py-1.5 text-xs font-medium text-[#44403C] backdrop-blur-md transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]"
           >
             {sfxMuted ? (
-              <VolumeX className="h-3.5 w-3.5 text-[#6B7280]" aria-hidden="true" />
+              <VolumeX className="h-3.5 w-3.5 text-[#78716C] dark:text-[#9CA3AF]" aria-hidden="true" />
             ) : (
-              <Volume2 className="h-3.5 w-3.5 text-[#1E3A8A] dark:text-[#60A5FA]" aria-hidden="true" />
+              <Volume2 className="h-3.5 w-3.5 text-[#9A6B1E] dark:text-[#D4AF37]" aria-hidden="true" />
             )}
             <span>{sfxMuted ? t.sfxOff : t.sfxOn}</span>
           </button>
@@ -331,7 +336,7 @@ export function SmartMemorizeView({
             <button
               type="button"
               onClick={handleReturnToReady}
-              className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E2E6EC] bg-white px-3 py-1.5 text-xs font-medium text-[#374151] transition-colors hover:bg-[#F1F5F9] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#1C2536]"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-3 py-1.5 text-xs font-medium text-[#44403C] backdrop-blur-md transition-all duration-150 hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1] active:scale-[0.96] dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/35 dark:hover:bg-[#1C2029]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.newSession}</span>
@@ -343,11 +348,11 @@ export function SmartMemorizeView({
       {/* Arcade Game HUD Strip: 3 Hearts, Level & XP Bar, Combo Streak */}
       <section
         aria-label="Game status HUD"
-        className="mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-[#E2E6EC] bg-white p-4 shadow-xs dark:border-[#232D3F] dark:bg-[#131A26] md:grid-cols-3 md:items-center"
+        className="manuscript-folio mb-5 grid grid-cols-1 gap-3 rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-4 backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 md:grid-cols-3 md:items-center"
       >
         {/* Hearts / Lives */}
         <div className="flex items-center justify-between md:justify-start md:gap-3">
-          <span className="text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+          <span className="text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]">
             {t.heartsLabel}
           </span>
           <div
@@ -363,8 +368,8 @@ export function SmartMemorizeView({
                   key={idx}
                   className={`h-5 w-5 transition-all ${
                     filled
-                      ? 'fill-[#DC2626] text-[#DC2626] dark:fill-[#F87171] dark:text-[#F87171]'
-                      : 'text-[#CBD5E1] dark:text-[#334155]'
+                      ? 'fill-[#991B1B] text-[#991B1B] dark:fill-[#F87171] dark:text-[#F87171]'
+                      : 'text-[#DDD4BE] dark:text-[#2A303C]'
                   }`}
                   aria-hidden="true"
                 />
@@ -376,10 +381,10 @@ export function SmartMemorizeView({
         {/* Level + XP Progress Bar */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold">
-            <span className="text-[#1E3A8A] dark:text-[#60A5FA]">
+            <span className="text-[#9A6B1E] dark:text-[#D4AF37]">
               {t.levelLabel(levelInfo.level)}
             </span>
-            <span className="tabular-nums text-[#4B5563] dark:text-[#9CA3AF]">
+            <span className="tabular-nums text-[#57534E] dark:text-[#9CA3AF]">
               {t.xpLabel(totalXp)} · {t.xpToNext(levelInfo.currentLevelXp, levelInfo.xpForNextLevel)}
             </span>
           </div>
@@ -389,10 +394,10 @@ export function SmartMemorizeView({
             aria-valuenow={levelInfo.progressPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2 w-full overflow-hidden rounded-full bg-[#E2E6EC] dark:bg-[#1E293B]"
+            className="h-2 w-full overflow-hidden rounded-full bg-[#EFE8D8] dark:bg-[#1C2029]"
           >
             <div
-              className="h-full rounded-full bg-[#1E3A8A] transition-[width] duration-300 dark:bg-[#60A5FA]"
+              className="h-full rounded-full bg-[#9A6B1E] transition-[width] duration-300 dark:bg-[#D4AF37]"
               style={{ width: `${levelInfo.progressPct}%` }}
             />
           </div>
@@ -400,21 +405,21 @@ export function SmartMemorizeView({
 
         {/* Combo Multiplier & Streak */}
         <div className="flex items-center justify-between md:justify-end md:gap-3">
-          <span className="tabular-nums text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF]">
+          <span className="tabular-nums text-xs font-medium text-[#57534E] dark:text-[#9CA3AF]">
             {t.streakLabel(streak)}
           </span>
           <span
             className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors ${
               comboMultiplier >= 2
-                ? 'border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309] dark:border-[#FBBF24]/35 dark:bg-[#78350F]/30 dark:text-[#FCD34D]'
-                : 'border-[#E2E6EC] bg-[#F8FAFC] text-[#4B5563] dark:border-[#232D3F] dark:bg-[#0B0F17] dark:text-[#9CA3AF]'
+                ? 'border-[#9A6B1E]/40 bg-[#FBF4E2] text-[#7F1D1D] dark:border-[#D4AF37]/40 dark:bg-[#D4AF37]/15 dark:text-[#FBBF24]'
+                : 'border-[#E6DEC8] bg-[#F4EEE1] text-[#57534E] dark:border-[#D4AF37]/15 dark:bg-[#101318] dark:text-[#9CA3AF]'
             }`}
           >
             <Flame
               className={`h-3.5 w-3.5 ${
                 comboMultiplier >= 2
-                  ? 'fill-[#D97706] text-[#D97706] dark:fill-[#FBBF24] dark:text-[#FBBF24]'
-                  : 'text-[#9CA3AF]'
+                  ? 'fill-[#B45309] text-[#B45309] dark:fill-[#FBBF24] dark:text-[#FBBF24]'
+                  : 'text-[#78716C] dark:text-[#9CA3AF]'
               }`}
               aria-hidden="true"
             />
@@ -439,17 +444,17 @@ export function SmartMemorizeView({
               role="tab"
               aria-selected={active}
               onClick={() => handleSwitchGame(game.id)}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] ${
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-start backdrop-blur-md transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] dark:focus-visible:outline-[#D4AF37] ${
                 active
-                  ? 'border-[#1E3A8A] bg-[#EFF6FF]/75 text-[#111827] dark:border-[#60A5FA] dark:bg-[#1E3A8A]/25 dark:text-[#F9FAFB]'
-                  : 'border-[#E2E6EC] bg-white text-[#374151] hover:bg-[#F8FAFC] dark:border-[#232D3F] dark:bg-[#131A26] dark:text-[#D1D5DB] dark:hover:bg-[#182234]'
+                  ? 'border-[#9A6B1E] bg-[#FBF4E2]/85 text-[#1C1917] shadow-xs dark:border-[#D4AF37]/60 dark:bg-[#D4AF37]/14 dark:text-[#F5F3EF]'
+                  : 'border-[#D8C59B]/70 bg-[#FFFDF9]/80 text-[#44403C] hover:border-[#9A6B1E]/40 hover:bg-[#F4EEE1]/75 dark:border-amber-400/20 dark:bg-[#15181E]/75 dark:text-[#D6D3CD] dark:hover:border-[#D4AF37]/30 dark:hover:bg-[#1C2029]'
               }`}
             >
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
                   active
-                    ? 'bg-[#1E3A8A] text-white dark:bg-[#2563EB]'
-                    : 'bg-[#F1F5F9] text-[#4B5563] dark:bg-[#0B0F17] dark:text-[#9CA3AF]'
+                    ? 'bg-[#9A6B1E] text-[#FFFDF9] dark:bg-[#D4AF37] dark:text-[#0D0F12]'
+                    : 'bg-[#F4EEE1] text-[#57534E] dark:bg-[#101318] dark:text-[#9CA3AF]'
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -458,7 +463,7 @@ export function SmartMemorizeView({
                 <span className="block truncate text-sm font-semibold">
                   {game.label}
                 </span>
-                <span className="block truncate text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                <span className="block truncate text-xs text-[#78716C] dark:text-[#9CA3AF]">
                   {game.desc}
                 </span>
               </span>
@@ -471,47 +476,69 @@ export function SmartMemorizeView({
       {sessionPhase === 'ready' ? (
         <section
           aria-label="Pre-game ready screen"
-          className="rounded-2xl border border-[#E2E6EC] bg-white px-6 py-10 text-center shadow-xs dark:border-[#232D3F] dark:bg-[#131A26] sm:px-10 sm:py-12"
+          className="manuscript-folio relative overflow-hidden rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 px-6 py-10 text-center backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:px-10 sm:py-12"
         >
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EFF6FF] text-[#1E3A8A] dark:bg-[#1E3A8A]/30 dark:text-[#60A5FA]">
+          {/* Delicate manuscript corner filigree accents */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 left-3 h-3 w-3 border-t border-l border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 right-3 h-3 w-3 border-t border-r border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-3 h-3 w-3 border-b border-l border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 right-3 h-3 w-3 border-b border-r border-[#9A6B1E]/35 dark:border-[#D4AF37]/30"
+          />
+
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#9A6B1E]/25 bg-[#FBF4E2] text-[#9A6B1E] dark:border-[#D4AF37]/25 dark:bg-[#D4AF37]/12 dark:text-[#D4AF37]">
             <ActiveGameIcon className="h-7 w-7" aria-hidden="true" />
           </div>
 
-          <h2 className="font-display mt-4 text-2xl font-semibold tracking-tight text-[#111827] dark:text-[#F9FAFB] sm:text-3xl">
+          <h2 className="font-display mt-4 text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F3EF] sm:text-3xl">
             {activeGameMeta.label}
           </h2>
 
-          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#4B5563] dark:text-[#9CA3AF] sm:text-base">
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-[#57534E] dark:text-[#9CA3AF] sm:text-base">
             {activeGameMeta.rule}
           </p>
 
           {/* Unboxed Session Metadata Row: Active Sheet · 3 Hearts · Best Record */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-[#4B5563] dark:text-[#9CA3AF] sm:text-sm">
-            <span className="font-semibold text-[#111827] dark:text-[#F3F4F6]">
-              {getLocalizedSheetLabel(activeSheetInfo.sheetNumber, lang)} ({pool.length}{' '}
-              {dict.toolbar.termsWord})
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium text-[#57534E] dark:text-[#9CA3AF] sm:text-sm">
+            <span className="font-semibold text-[#1C1917] dark:text-[#F5F3EF]">
+              {getLocalizedSheetLabel(
+                activeSheetInfo.sheetNumber,
+                lang,
+                activeSheetInfo.customLabel
+              )}{' '}
+              ({pool.length} {dict.toolbar.termsWord})
             </span>
-            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">
+            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/35">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Heart
-                className="h-3.5 w-3.5 fill-[#DC2626] text-[#DC2626] dark:fill-[#F87171] dark:text-[#F87171]"
+                className="h-3.5 w-3.5 fill-[#991B1B] text-[#991B1B] dark:fill-[#F87171] dark:text-[#F87171]"
                 aria-hidden="true"
               />
               <span>{t.readyLivesInfo}</span>
             </span>
-            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">
+            <span aria-hidden="true" className="text-[#D6C7A3] dark:text-[#D4AF37]/35">
               ·
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Trophy
-                className="h-3.5 w-3.5 text-[#B45309] dark:text-[#FBBF24]"
+                className="h-3.5 w-3.5 text-[#9A6B1E] dark:text-[#D4AF37]"
                 aria-hidden="true"
               />
               <span>
                 {t.readyBestRecordLabel}:{' '}
-                <strong className="tabular-nums font-semibold text-[#111827] dark:text-[#F3F4F6]">
+                <strong className="tabular-nums font-semibold text-[#1C1917] dark:text-[#F5F3EF]">
                   {formattedBestRecord}
                 </strong>
               </span>
@@ -523,7 +550,7 @@ export function SmartMemorizeView({
               type="button"
               disabled={pool.length === 0}
               onClick={handleStartGame}
-              className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[#1E3A8A] px-8 py-3 text-base font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E3A8A] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+              className="cta-gold-shimmer inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-[#9A6B1E] px-8 py-3 text-base font-semibold text-[#FFFDF9] shadow-xs transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A6B1E] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A] dark:focus-visible:outline-[#D4AF37]"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               <span>{t.startGame}</span>
@@ -533,40 +560,40 @@ export function SmartMemorizeView({
       ) : sessionPhase === 'gameover' ? (
         <section
           aria-label="Game Over summary"
-          className="rounded-2xl border border-[#E2E6EC] bg-white p-7 text-center shadow-xs dark:border-[#232D3F] dark:bg-[#131A26] sm:p-10"
+          className="manuscript-folio rounded-2xl border border-[#D8C59B]/75 bg-[#FFFDF9]/80 p-7 text-center backdrop-blur-xl transition-all duration-200 dark:border-amber-400/20 dark:bg-[#15181E]/75 sm:p-10"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FEF2F2] text-[#DC2626] dark:bg-[#7F1D1D]/30 dark:text-[#F87171]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7F1D1D]/20 bg-[#FDF2F2] text-[#7F1D1D] dark:border-[#F87171]/25 dark:bg-[#7F1D1D]/25 dark:text-[#F87171]">
             <Heart className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h2 className="font-display mt-4 text-2xl font-semibold text-[#111827] dark:text-[#F9FAFB] sm:text-3xl">
+          <h2 className="font-display mt-4 text-2xl font-semibold text-[#1C1917] dark:text-[#F5F3EF] sm:text-3xl">
             {t.gameOverTitle}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#4B5563] dark:text-[#9CA3AF]">
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-[#57534E] dark:text-[#9CA3AF]">
             {t.gameOverSubtitle}
           </p>
 
           <div className="mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#E2E6EC] bg-[#F8FAFC] p-3.5 dark:border-[#232D3F] dark:bg-[#0B0F17]">
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t.scoreStat}</p>
-              <p className="mt-1 tabular-nums text-xl font-bold text-[#111827] dark:text-[#F9FAFB]">
+            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+              <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.scoreStat}</p>
+              <p className="mt-1 tabular-nums text-xl font-bold text-[#1C1917] dark:text-[#F5F3EF]">
                 {sessionHits}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E2E6EC] bg-[#F8FAFC] p-3.5 dark:border-[#232D3F] dark:bg-[#0B0F17]">
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t.accuracyStat}</p>
-              <p className="mt-1 tabular-nums text-xl font-bold text-[#111827] dark:text-[#F9FAFB]">
+            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+              <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.accuracyStat}</p>
+              <p className="mt-1 tabular-nums text-xl font-bold text-[#1C1917] dark:text-[#F5F3EF]">
                 {sessionAccuracy}%
               </p>
             </div>
-            <div className="rounded-xl border border-[#E2E6EC] bg-[#F8FAFC] p-3.5 dark:border-[#232D3F] dark:bg-[#0B0F17]">
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t.xpEarnedStat}</p>
-              <p className="mt-1 tabular-nums text-xl font-bold text-[#1E3A8A] dark:text-[#60A5FA]">
+            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+              <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.xpEarnedStat}</p>
+              <p className="mt-1 tabular-nums text-xl font-bold text-[#9A6B1E] dark:text-[#D4AF37]">
                 +{sessionXp}
               </p>
             </div>
-            <div className="rounded-xl border border-[#E2E6EC] bg-[#F8FAFC] p-3.5 dark:border-[#232D3F] dark:bg-[#0B0F17]">
-              <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">{t.bestComboStat}</p>
-              <p className="mt-1 tabular-nums text-xl font-bold text-[#B45309] dark:text-[#FCD34D]">
+            <div className="rounded-xl border border-[#E6DEC8] bg-[#F4EEE1]/70 p-3.5 dark:border-[#D4AF37]/15 dark:bg-[#101318]">
+              <p className="text-xs text-[#78716C] dark:text-[#9CA3AF]">{t.bestComboStat}</p>
+              <p className="mt-1 tabular-nums text-xl font-bold text-[#7F1D1D] dark:text-[#FBBF24]">
                 {bestStreak}
               </p>
             </div>
@@ -575,7 +602,7 @@ export function SmartMemorizeView({
           <button
             type="button"
             onClick={handleStartGame}
-            className="mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1E3A8A] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+            className="cta-gold-shimmer mt-7 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#9A6B1E] px-6 py-2.5 text-sm font-semibold text-[#FFFDF9] transition-all duration-150 hover:bg-[#825816] active:scale-[0.96] dark:bg-[#D4AF37] dark:text-[#0D0F12] dark:hover:bg-[#E2C15A]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>{t.playAgain}</span>
